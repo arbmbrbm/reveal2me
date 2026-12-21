@@ -21,6 +21,10 @@
 
 window.REVEAL2ME = {
 
+  // Repositório no GitHub (dono/nome). Usado como plano B para descobrir as fotos
+  // se a lista fotos/fotos.json não tiver sido gerada. Só funciona com repositório público.
+  repositorioGitHub: "arbmbrbm/reveal2me",
+
   // Frase por baixo do título, no ecrã inicial
   subtitulo: "Revela a imagem, descobre quem está por baixo. Uma foto por nível.",
 

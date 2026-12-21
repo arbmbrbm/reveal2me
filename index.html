@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <p id="count"></p>
   </header>
   <div id="grid"></div>
-  <p id="empty" hidden>Ainda não há fotos na pasta <b>fotos/</b>.</p>
+  <p id="empty" hidden>Não encontrei fotos. Confirma que a pasta <b>fotos/</b> tem imagens e que o site foi publicado com o comando de build <b>npm run build</b>.</p>
   <button id="reset">Recomeçar do zero</button>
 </main>
 
@@ -375,14 +375,16 @@ async function listPhotos() {
       if (a.length) return a.sort(natural);
     }
   } catch (e) {}
-  // Sem lista: no GitHub Pages, pergunta ao GitHub que fotos existem na pasta
+  // Sem lista: pergunta ao GitHub que fotos existem na pasta (repositório do config.js, ou o do endereço github.io)
+  let repo = String(CFG.repositorioGitHub || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/$/g, '');
   const h = location.hostname;
-  if (h.endsWith('.github.io')) {
-    const owner = h.split('.')[0];
+  if (!repo && h.endsWith('.github.io')) {
     const seg = location.pathname.split('/').filter(Boolean)[0];
-    const repo = seg && !seg.includes('.') ? seg : h;
+    repo = h.split('.')[0] + '/' + (seg && !seg.includes('.') ? seg : h);
+  }
+  if (/^[\w.-]+\/[\w.-]+$/.test(repo)) {
     try {
-      const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/fotos`);
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/fotos`);
       if (r.ok) return (await r.json()).filter(f => f.type === 'file' && IMG.test(f.name)).map(f => f.name).sort(natural);
     } catch (e) {}
   }

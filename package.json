@@ -1,0 +1,7 @@
+{
+  "name": "reveal2me",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/gerar-fotos.js"
+  }
+}

@@ -32,13 +32,13 @@ Bonecos disponíveis: `coracao`, `carro`, `foguete`, `gato`, `pato`, `batom`, `a
 - Se o corte deixar inimigos dos dois lados, a zona mais pequena é revelada e os inimigos que lá estão são eliminados.
 - Perde-se uma vida se um inimigo tocar no rasto ou no jogador enquanto corta, se o jogador tocar no próprio rasto, ou se um diabinho (a partir de meio do jogo) o apanhar no contorno. O jogo pausa e mostra a mensagem.
 
-## Publicação (uma única vez)
+## Publicação no Vercel
 
-1. No repositório: *Settings* → *Pages* → em *Build and deployment*, escolhe **Source: GitHub Actions**.
-2. Faz qualquer alteração no ramo `main` (ou corre o fluxo *Publicar site* em *Actions*).
-3. O site fica em `https://arbmbrbm.github.io/reveal2me/`.
+1. Em *Settings → Build and Deployment* do projeto no Vercel: **Framework Preset: Other**, **Build Command: `npm run build`** (ou deixa o valor por defeito, que usa o `package.json`), **Output Directory** vazio.
+2. Cada alteração no GitHub (adicionar ou apagar fotos, mudar o `config.js`) publica o site de novo. O build corre `scripts/gerar-fotos.js`, que cria a lista `fotos/fotos.json`.
+3. Plano B: se a lista não existir, o jogo pergunta ao GitHub (repositório indicado em `repositorioGitHub` no `config.js`) que fotos estão na pasta. Só funciona se o repositório for público.
 
-Se preferires *Deploy from a branch*, o jogo também funciona: sem o ficheiro `fotos.json`, pergunta ao GitHub que fotos existem na pasta.
+O fluxo `.github/workflows/publicar.yml` serve apenas para publicar no GitHub Pages, se um dia quiseres. Só corre quando o lanças à mão.
 
 ## Testar no computador
 
@@ -46,4 +46,4 @@ Se preferires *Deploy from a branch*, o jogo também funciona: sem o ficheiro `f
 python3 -m http.server
 ```
 
-Abre `http://localhost:8000`. Para gerar a lista de fotos localmente, corre o bloco Python que está em `.github/workflows/publicar.yml` (cria `fotos/fotos.json`).
+Abre `http://localhost:8000`. Para gerar a lista de fotos localmente, corre `node scripts/gerar-fotos.js` (cria `fotos/fotos.json`).
