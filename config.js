@@ -25,6 +25,9 @@ window.REVEAL2ME = {
   // se a lista fotos/fotos.json não tiver sido gerada. Só funciona com repositório público.
   repositorioGitHub: "arbmbrbm/reveal2me",
 
+  // Email de contacto mostrado no ecrã inicial (deixa "" para esconder a caixa de contacto)
+  emailContacto: "geral@reveal2me.online",
+
   // Frase por baixo do título, no ecrã inicial
   subtitulo: "Revela a imagem, descobre quem está por baixo. Uma foto por nível.",
 

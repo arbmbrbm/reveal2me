@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Reveal2Me</title>
-<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa azul para revelar uma foto escondida, ao estilo de Qix e Xonix. Cada nível revela uma foto que fica guardada numa galeria. Visual pop sobre fundo preto, com amarelo, azul elétrico e coral; o jogador e os inimigos são bonecos cartoon que se podem escolher.">
+<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa azul para revelar uma foto escondida, ao estilo de Qix e Xonix. Cada nível revela uma foto que fica guardada numa galeria, e há um contacto por email para enviar sugestões e imagens. Visual pop sobre fundo preto, com amarelo, azul elétrico e coral; o jogador e os inimigos são bonecos cartoon que se podem escolher.">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,6 +49,10 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @keyframes pulse{50%{transform:scale(1.05) rotate(-2deg)}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #empty{color:var(--mute);text-align:center;margin-top:30px}
+#contact{margin-top:34px;padding:22px 18px;border:2px solid #fff;border-radius:18px;background:var(--card);text-align:center;box-shadow:5px 5px 0 var(--blue)}
+#contact h3{font-size:26px;color:var(--yellow)}
+#contact p{color:var(--mute);margin:8px 0 16px}
+#mail{display:inline-flex;align-items:center;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
 #reset{display:block;margin:34px auto 0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <main id="home">
@@ -63,6 +67,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   </header>
   <div id="grid"></div>
   <p id="empty" hidden>Não encontrei fotos. Confirma que a pasta <b>fotos/</b> tem imagens e que o site foi publicado com o comando de build <b>npm run build</b>.</p>
+  <section id="contact" hidden>
+    <h3>Fala connosco</h3>
+    <p>Tens comentários ou sugestões? Ou imagens que gostavas de ver na galeria? Envia-nos um email.</p>
+    <a class="btn ghost" id="mail" href="#"></a>
+  </section>
   <button id="reset">Recomeçar do zero</button>
 </main>
 
@@ -349,6 +358,14 @@ for (const r of ['jogador', 'inimigo']) {
 CFG.vidas = Math.max(1, Math.min(9, CFG.vidas | 0 || 3));
 if (CFG.subtitulo) $('#sub').textContent = CFG.subtitulo;
 $('#chars').hidden = !CFG.deixarEscolherNoJogo;
+{
+  const em = String(CFG.emailContacto || '').trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
+    $('#mail').textContent = em;
+    $('#mail').href = 'mailto:' + em + '?subject=' + encodeURIComponent('Reveal2Me');
+    $('#contact').hidden = false;
+  }
+}
 
 let photos = [];
 const revealed = new Set();
