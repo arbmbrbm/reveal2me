@@ -4,55 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Reveal2Me</title>
-<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa para revelar uma foto escondida, ao estilo de Qix e Xonix. Cada nível revela uma foto e fica guardada numa galeria. Visual pop em amarelo-limão, azul elétrico e coral, com contornos pretos ao estilo de autocolantes; um coração é o cursor e estrelas e bonecos cor-de-rosa são os inimigos.">
-<meta name="theme-color" content="#ffe94a">
+<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa azul para revelar uma foto escondida, ao estilo de Qix e Xonix. Cada nível revela uma foto que fica guardada numa galeria. Visual pop sobre fundo preto, com amarelo, azul elétrico e coral; o jogador e os inimigos são bonecos cartoon que se podem escolher.">
+<meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#ffe94a;--ink:#141414;--mute:#4a4320;--pink:#ff5a36;--blue:#2e5bff;--rose:#ff7ac6;--card:#fff;--line:3px solid #141414}
+:root{color-scheme:dark;--bg:#111;--ink:#fff;--mute:#b9b9b9;--yellow:#ffe94a;--blue:#2e5bff;--coral:#ff5a36;--card:#1c1c1c;--line:3px solid #fff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg) radial-gradient(#14141418 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none}
-h1,h2{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.5px}
+body{margin:0;background:var(--bg) radial-gradient(#ffffff14 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none}
+h1,h2,h3{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.5px}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-.btn{min-height:50px;padding:0 24px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;border:var(--line);box-shadow:4px 4px 0 #141414;transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #141414}
-.btn.ghost{background:#fff;color:var(--ink)}
-.btn:focus-visible,.tile:focus-visible,.icon:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.btn{min-height:50px;padding:0 24px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;border:3px solid #000;box-shadow:4px 4px 0 var(--yellow);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--yellow)}
+.btn.ghost{background:#fff;color:#111}
+.btn:focus-visible,.tile:focus-visible,.icon:focus-visible,.chip:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.icon{width:44px;height:44px;border-radius:12px;background:var(--card);border:2px solid #fff;display:grid;place-items:center;font-size:26px;font-weight:800;line-height:1;flex:none;color:#fff}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 
 <style>
 #home{max-width:560px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 16px 40px}
 #home header{text-align:center;padding:12px 0 20px}
-#home h1{font-size:clamp(48px,15vw,68px);color:#fff;-webkit-text-stroke:2.5px #141414;paint-order:stroke fill;text-shadow:4px 4px 0 #141414;transform:rotate(-3deg)}
-#home h1 b{color:var(--pink);font-weight:400}
-#home .sub{color:var(--mute);margin:8px 0 18px}
-#count{font-weight:800;display:table;margin-inline:auto;background:#fff;border:var(--line);border-radius:999px;padding:4px 14px;margin-top:18px}
+#home h1{font-size:clamp(48px,15vw,68px);color:#fff;text-shadow:4px 4px 0 var(--blue);transform:rotate(-3deg)}
+#home h1 b{color:var(--coral);font-weight:400}
+#sub{color:var(--mute);margin:12px 0 20px;font-size:17px}
+#home .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#count{font-weight:800;display:table;margin:18px auto 0;border:2px solid #fff;border-radius:999px;padding:4px 14px}
 #count:empty{display:none}
 #grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
-.tile{position:relative;aspect-ratio:1/1.1;border-radius:16px;overflow:hidden;background:#fff;border:var(--line);box-shadow:4px 4px 0 #141414;display:grid;place-items:center;color:var(--ink);font-weight:800;padding:0}
+.tile{position:relative;aspect-ratio:1/1.1;border-radius:16px;overflow:hidden;background:#1f1f1f;border:2px solid #333;display:grid;place-items:center;color:#fff;font-weight:800;padding:0}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tile svg{width:26px;height:26px;opacity:.35}
-.tile .n{position:absolute;left:6px;bottom:6px;font-size:13px;background:#fff;border:2px solid #141414;border-radius:8px;padding:0 6px;line-height:20px}
-.tile.next{background:var(--pink);color:#fff;animation:pulse 1.6s ease-in-out infinite}
-.tile.next span{font-family:"Lilita One",sans-serif;font-size:22px;-webkit-text-stroke:1.5px #141414;paint-order:stroke fill}
+.tile svg{width:26px;height:26px;opacity:.3}
+.tile .n{position:absolute;left:6px;bottom:6px;font-size:13px;background:#111;border:2px solid #fff;border-radius:8px;padding:0 6px;line-height:20px}
+.tile.done{border-color:#fff}
+.tile.next{background:var(--coral);border:3px solid #000;box-shadow:4px 4px 0 var(--yellow);animation:pulse 1.6s ease-in-out infinite}
+.tile.next span{font-family:"Lilita One",sans-serif;font-size:22px}
 .tile.locked.shake{animation:shake .35s}
 @keyframes pulse{50%{transform:scale(1.05) rotate(-2deg)}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #empty{color:var(--mute);text-align:center;margin-top:30px}
 #reset{display:block;margin:34px auto 0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
-#home .sub{font-size:17px}
 </style>
 <main id="home">
   <header>
     <h1>Reveal<b>2</b>Me</h1>
-    <p class="sub">Corta a capa, descobre quem está por baixo. Uma foto por nível.</p>
-    <button class="btn" id="play">Jogar</button>
+    <p id="sub">Revela a imagem, descobre quem está por baixo. Uma foto por nível.</p>
+    <div class="row">
+      <button class="btn" id="play">Jogar</button>
+      <button class="btn ghost" id="chars">Personagens</button>
+    </div>
     <p id="count"></p>
   </header>
   <div id="grid"></div>
@@ -61,30 +67,29 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </main>
 
 <style>
-#game{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg) radial-gradient(#14141418 1.5px,transparent 1.6px) 0 0/22px 22px;touch-action:none;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#game{position:fixed;inset:0;display:flex;flex-direction:column;background:inherit;touch-action:none;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #hud{display:flex;align-items:center;gap:10px;padding:10px 12px;position:relative;z-index:6}
-.icon{width:44px;height:44px;border-radius:12px;background:#fff;border:var(--line);box-shadow:3px 3px 0 #141414;display:grid;place-items:center;font-size:26px;font-weight:800;line-height:1;flex:none}
 #lvl{font-family:"Lilita One",sans-serif;font-size:21px;white-space:nowrap}
 #lives{display:flex;gap:3px;margin-left:auto}
 #lives svg{width:24px;height:24px}
-#bar{margin:0 12px;height:18px;border-radius:10px;background:#fff;border:var(--line);position:relative;overflow:hidden}
-#fill{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(-45deg,var(--pink) 0 10px,#ff7a5c 10px 20px);border-right:3px solid #141414;transition:width .25s}
+#bar{margin:0 12px;height:18px;border-radius:10px;background:#222;border:2px solid #fff;position:relative;overflow:hidden}
+#fill{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(-45deg,var(--coral) 0 10px,#ff7a5c 10px 20px);transition:width .25s}
 #pct{display:flex;justify-content:space-between;padding:6px 14px 0;font-size:14px;color:var(--mute)}
-#pct b{color:var(--ink)}
-#stage{flex:1;display:grid;place-items:center;padding:10px;position:relative}
-#cv{border-radius:10px;border:var(--line);box-shadow:6px 6px 0 #141414;background:#141414}
-#hint{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 14px;min-height:30px}
-.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#ffe94ad9;z-index:5}
+#pct b{color:#fff}
+#stage{flex:1;display:grid;place-items:center;padding:12px;position:relative}
+#cv{border-radius:8px;border:3px solid #fff;box-shadow:6px 6px 0 var(--blue);background:#000}
+#hint{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 14px;min-height:30px;transition:color .2s}
+#hint.hot{color:var(--yellow);font-weight:800}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#111111d0;z-index:5}
 .ov.low{align-items:flex-end;background:none;padding-bottom:28px}
-.box{background:var(--card);border:var(--line);border-radius:22px;padding:24px 22px;max-width:380px;width:100%;text-align:center;box-shadow:7px 7px 0 #141414}
-.box h2{font-size:40px;margin-bottom:8px;color:var(--pink);-webkit-text-stroke:2px #141414;paint-order:stroke fill;transform:rotate(-2deg)}
+.box{background:var(--card);border:var(--line);border-radius:22px;padding:24px 22px;max-width:380px;width:100%;text-align:center;box-shadow:7px 7px 0 var(--yellow)}
+.box h2{font-size:40px;margin-bottom:8px;color:var(--yellow);transform:rotate(-2deg)}
 .box p{margin:6px 0 16px;color:var(--mute)}
 .box .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.how{text-align:left;font-size:15px;color:var(--ink);margin:0 0 18px;padding:0;list-style:none}
-.how li{padding:5px 0 5px 28px;position:relative}
-.how li::before{content:"";position:absolute;left:3px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--pink);border:2px solid #141414}
-.how li:nth-child(2)::before{background:var(--blue)}
-.how li:nth-child(3)::before{background:var(--rose)}
+.how{text-align:left;font-size:15px;margin:0 0 18px;padding:0;list-style:none}
+.how li{display:flex;gap:10px;align-items:center;padding:5px 0}
+.how canvas{width:36px;height:36px;flex:none}
+#dieBox h2{color:var(--coral)}
 </style>
 <section id="game" hidden>
   <div id="hud">
@@ -100,12 +105,18 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="ov" id="ovStart" hidden><div class="box">
     <h2 id="sTitle">Nível 1</h2>
     <p id="sGoal"></p>
-    <ul class="how" id="sHow">
-      <li>Desliza para mover o coração. Ao sair da zona já revelada, deixas um rasto.</li>
-      <li>Volta à zona revelada para fechar o corte. A parte sem estrelas fica revelada.</li>
-      <li id="sLand">Cuidado com os bonecos cor-de-rosa: andam pela zona já revelada.</li>
+    <ul class="how">
+      <li class="intro"><canvas data-who="player"></canvas><span>És tu. Andas pelo contorno da parte por revelar. Desliza para entrar e cortar.</span></li>
+      <li class="intro"><canvas data-who="enemy"></canvas><span>Se te apanharem a cortar ou tocarem no rasto, perdes uma vida.</span></li>
+      <li id="sLand"><canvas data-who="patrol"></canvas><span>Os diabinhos andam pelo contorno. Foge deles!</span></li>
     </ul>
     <button class="btn" id="go">Começar</button>
+  </div></div>
+
+  <div class="ov" id="ovDie" hidden><div class="box" id="dieBox">
+    <h2>Perdeste uma vida!</h2>
+    <p id="dText"></p>
+    <button class="btn" id="dGo">Continuar</button>
   </div></div>
 
   <div class="ov low" id="ovWin" hidden><div class="box">
@@ -115,8 +126,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   </div></div>
 
   <div class="ov" id="ovLose" hidden><div class="box">
-    <h2>Quase!</h2>
-    <p id="lText">Ficaste sem vidas.</p>
+    <h2>Fim das vidas</h2>
+    <p id="lText"></p>
     <div class="row"><button class="btn ghost" id="lMenu">Menu</button><button class="btn" id="lRetry">Tentar outra vez</button></div>
   </div></div>
 
@@ -128,10 +139,33 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 </section>
 
 <style>
-#viewer{position:fixed;inset:0;background:#141414;color:#fff;display:flex;flex-direction:column;z-index:10;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#opts{position:fixed;inset:0;background:var(--bg);z-index:9;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+#opts .in{max-width:560px;margin:0 auto}
+#opts .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#opts h2{font-size:36px;color:var(--yellow)}
+#opts h3{font-size:22px;margin:22px 0 10px}
+#opts h4{margin:14px 0 8px;font-size:14px;color:var(--coral);font-weight:800}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.chip{background:#1f1f1f;border:2px solid #333;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700}
+.chip canvas{width:56px;height:56px}
+.chip[aria-pressed=true]{border:3px solid var(--yellow);background:#2a2a14}
+#oDone{display:block;margin:26px auto 0}
+</style>
+<section id="opts" hidden>
+  <div class="in">
+    <div class="top"><h2>Personagens</h2><button class="icon" id="oClose" aria-label="Fechar">×</button></div>
+    <h3>Tu jogas com</h3>
+    <div id="oPlayer"></div>
+    <h3>Foges de</h3>
+    <div id="oEnemy"></div>
+    <button class="btn" id="oDone">Pronto</button>
+  </div>
+</section>
+
+<style>
+#viewer{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:10;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #viewer .top{display:flex;align-items:center;gap:10px;padding:10px 12px}
 #vNum{font-family:"Lilita One",sans-serif;font-size:22px;margin-right:auto}
-#viewer .icon{color:var(--ink)}
 #vImg{flex:1;min-height:0;width:100%;object-fit:contain;padding:8px}
 #viewer .row{display:flex;gap:10px;justify-content:center;padding:12px 16px 20px;flex-wrap:wrap}
 </style>
@@ -151,19 +185,185 @@ const $ = s => document.querySelector(s);
 const KEY = 'reveal2me.v1';
 const IMG = /\.(jpe?g|png|webp|gif)$/i;
 const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'});
-const HEART = c => `<svg viewBox="0 0 24 24"><path fill="${c}" stroke="#141414" stroke-width="2.2" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.3 5.4 3.2 1.7-1.9 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
+const HEART = c => `<svg viewBox="0 0 24 24"><path fill="${c}" stroke="#fff" stroke-width="1.6" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.3 5.4 3.2 1.7-1.9 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
 const LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 
-let photos = [];            // nomes dos ficheiros, por ordem
-const revealed = new Set(); // nomes das fotos já reveladas
+/* ---------- Bonecos (desenhados em canvas, centrados, h = meio tamanho) ---------- */
+const SKIN = '#ffc39e', K = '#141414';
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function circ(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); }
+function ell(c, x, y, a, b) { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, Math.PI * 2); }
+function F(c, col) { c.fillStyle = col; c.fill(); c.stroke(); }
+function dot(c, x, y, r, col) { circ(c, x, y, r); c.fillStyle = col; c.fill(); }
+function heartP(c, x, y, s) {
+  const h = s / 2; c.beginPath(); c.moveTo(x, y + h * 0.9);
+  c.bezierCurveTo(x - h * 1.3, y + h * 0.05, x - h * 0.9, y - h * 1.05, x, y - h * 0.4);
+  c.bezierCurveTo(x + h * 0.9, y - h * 1.05, x + h * 1.3, y + h * 0.05, x, y + h * 0.9); c.closePath();
+}
+function starP(c, r, n, inner) { c.beginPath(); for (let j = 0; j < n * 2; j++) { const a = j * Math.PI / n - Math.PI / 2, q = j % 2 ? r * inner : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); }
+
+const SPR = {
+  coracao: {n: 'Coração', d(c, h) { heartP(c, 0, h * 0.08, h * 2.1); F(c, '#ff5a36'); dot(c, -h * 0.4, -h * 0.3, h * 0.15, '#ffffffcc'); }},
+  carro: {n: 'Carro', face: 1, d(c, h) {
+    c.beginPath(); c.moveTo(-h * 0.55, -h * 0.05); c.lineTo(-h * 0.3, -h * 0.62); c.lineTo(h * 0.3, -h * 0.62); c.lineTo(h * 0.6, -h * 0.05); c.closePath(); F(c, '#ff5a36');
+    c.beginPath(); c.moveTo(-h * 0.36, -h * 0.1); c.lineTo(-h * 0.2, -h * 0.48); c.lineTo(h * 0.22, -h * 0.48); c.lineTo(h * 0.42, -h * 0.1); c.closePath(); F(c, '#bfe3ff');
+    rr(c, -h, -h * 0.12, h * 2, h * 0.62, h * 0.22); F(c, '#ff5a36');
+    dot(c, h * 0.82, h * 0.1, h * 0.1, '#ffe94a');
+    for (const x of [-h * 0.52, h * 0.52]) { circ(c, x, h * 0.52, h * 0.3); F(c, '#222'); dot(c, x, h * 0.52, h * 0.11, '#ddd'); }
+  }},
+  foguete: {n: 'Foguete', turn: 1, d(c, h) {
+    c.beginPath(); c.moveTo(-h * 0.22, h * 0.75); c.quadraticCurveTo(0, h * 1.25, h * 0.22, h * 0.75); c.closePath(); F(c, '#ffb800');
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * h * 0.35, h * 0.1); c.lineTo(s * h * 0.75, h * 0.75); c.lineTo(s * h * 0.3, h * 0.65); c.closePath(); F(c, '#ff5a36'); }
+    ell(c, 0, h * 0.05, h * 0.42, h * 0.85); F(c, '#f2f2f2');
+    c.beginPath(); c.moveTo(-h * 0.33, -h * 0.4); c.quadraticCurveTo(0, -h * 1.15, h * 0.33, -h * 0.4); c.closePath(); F(c, '#ff5a36');
+    circ(c, 0, -h * 0.05, h * 0.2); F(c, '#2e5bff');
+  }},
+  gato: {n: 'Gato', d(c, h) {
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * h * 0.8, -h * 0.05); c.lineTo(s * h * 0.62, -h * 0.95); c.lineTo(s * h * 0.12, -h * 0.55); c.closePath(); F(c, '#ff9f43'); }
+    circ(c, 0, h * 0.12, h * 0.8); F(c, '#ff9f43');
+    for (const s of [-1, 1]) { ell(c, s * h * 0.3, 0, h * 0.11, h * 0.17); c.fillStyle = K; c.fill(); }
+    c.beginPath(); c.moveTo(-h * 0.1, h * 0.25); c.lineTo(h * 0.1, h * 0.25); c.lineTo(0, h * 0.37); c.closePath(); c.fillStyle = '#ff6b9a'; c.fill();
+    c.beginPath(); for (const s of [-1, 1]) for (const dy of [-0.06, 0.08]) { c.moveTo(s * h * 0.25, h * (0.35 + dy / 2)); c.lineTo(s * h * 0.95, h * (0.3 + dy)); } c.lineWidth /= 2; c.stroke(); c.lineWidth *= 2;
+  }},
+  pato: {n: 'Patinho', face: 1, d(c, h) {
+    ell(c, -h * 0.05, h * 0.38, h * 0.9, h * 0.52); F(c, '#ffd93b');
+    circ(c, h * 0.2, -h * 0.35, h * 0.45); F(c, '#ffd93b');
+    ell(c, h * 0.72, -h * 0.25, h * 0.3, h * 0.13); F(c, '#ff8c1a');
+    dot(c, h * 0.32, -h * 0.47, h * 0.09, K);
+    c.beginPath(); c.moveTo(-h * 0.55, h * 0.3); c.quadraticCurveTo(-h * 0.1, h * 0.55, h * 0.2, h * 0.25); c.stroke();
+  }},
+  batom: {n: 'Batom', d(c, h) {
+    c.beginPath(); c.moveTo(-h * 0.28, -h * 0.25); c.lineTo(-h * 0.28, -h * 0.7); c.lineTo(h * 0.28, -h * 0.98); c.lineTo(h * 0.28, -h * 0.25); c.closePath(); F(c, '#e0144c');
+    rr(c, -h * 0.36, -h * 0.3, h * 0.72, h * 0.34, h * 0.05); F(c, '#d9a520');
+    rr(c, -h * 0.42, h * 0.02, h * 0.84, h * 0.95, h * 0.1); F(c, '#f5c542');
+    c.fillStyle = '#ffffff88'; c.fillRect(-h * 0.25, h * 0.12, h * 0.1, h * 0.7);
+  }},
+  abelha: {n: 'Abelha', face: 1, d(c, h) {
+    ell(c, -h * 0.25, -h * 0.55, h * 0.3, h * 0.22); F(c, '#e8f6ff');
+    ell(c, h * 0.15, -h * 0.62, h * 0.3, h * 0.22); F(c, '#e8f6ff');
+    c.beginPath(); c.moveTo(-h * 0.85, h * 0.1); c.lineTo(-h * 1.05, h * 0.15); c.lineTo(-h * 0.82, h * 0.25); c.closePath(); F(c, K);
+    ell(c, 0, h * 0.15, h * 0.88, h * 0.58); c.fillStyle = '#ffd93b'; c.fill();
+    c.save(); c.clip(); c.fillStyle = K; c.fillRect(-h * 0.35, -h, h * 0.2, h * 2); c.fillRect(h * 0.1, -h, h * 0.2, h * 2); c.restore();
+    ell(c, 0, h * 0.15, h * 0.88, h * 0.58); c.stroke();
+    dot(c, h * 0.58, h * 0.02, h * 0.1, K);
+  }},
+  estrela: {n: 'Estrela', spin: 1, d(c, h) { starP(c, h, 5, 0.48); F(c, '#ffe94a'); }},
+  bomba: {n: 'Bomba', d(c, h) {
+    c.beginPath(); c.moveTo(h * 0.25, -h * 0.55); c.quadraticCurveTo(h * 0.45, -h * 0.95, h * 0.75, -h * 0.82); c.stroke();
+    c.save(); c.translate(h * 0.78, -h * 0.82); starP(c, h * 0.28, 6, 0.45); c.fillStyle = '#ffb800'; c.fill(); c.restore();
+    rr(c, -h * 0.05, -h * 0.72, h * 0.4, h * 0.3, h * 0.06); F(c, '#555');
+    circ(c, 0, h * 0.12, h * 0.75); c.fillStyle = '#2b2b2b'; c.fill(); c.strokeStyle = '#fff'; c.stroke(); c.strokeStyle = K;
+    dot(c, -h * 0.3, -h * 0.15, h * 0.14, '#ffffffaa');
+  }},
+  raio: {n: 'Raio', d(c, h) {
+    c.beginPath(); c.moveTo(h * 0.2, -h); c.lineTo(-h * 0.6, h * 0.12); c.lineTo(-h * 0.05, h * 0.12); c.lineTo(-h * 0.25, h); c.lineTo(h * 0.62, -h * 0.18); c.lineTo(h * 0.07, -h * 0.18); c.closePath(); F(c, '#ffd400');
+  }},
+  fantasma: {n: 'Fantasma', d(c, h) {
+    c.beginPath(); c.moveTo(-h * 0.8, h * 0.9); c.lineTo(-h * 0.8, -h * 0.1); c.arc(0, -h * 0.1, h * 0.8, Math.PI, 0); c.lineTo(h * 0.8, h * 0.9);
+    for (let j = 1; j <= 4; j++) c.lineTo(h * 0.8 - j * h * 0.4, h * (j % 2 ? 0.62 : 0.9)); c.closePath(); F(c, '#f4f4f4');
+    for (const s of [-1, 1]) { ell(c, s * h * 0.28, -h * 0.15, h * 0.13, h * 0.2); c.fillStyle = K; c.fill(); }
+    ell(c, 0, h * 0.25, h * 0.12, h * 0.15); c.fill();
+  }},
+  cacto: {n: 'Cacto', d(c, h) {
+    rr(c, -h * 0.9, -h * 0.45, h * 0.34, h * 0.75, h * 0.17); F(c, '#3cc46b');
+    rr(c, -h * 0.9, h * 0.05, h * 0.75, h * 0.28, h * 0.14); F(c, '#3cc46b');
+    rr(c, h * 0.56, -h * 0.7, h * 0.34, h * 0.7, h * 0.17); F(c, '#3cc46b');
+    rr(c, h * 0.15, -h * 0.2, h * 0.75, h * 0.28, h * 0.14); F(c, '#3cc46b');
+    rr(c, -h * 0.36, -h * 0.85, h * 0.72, h * 1.85, h * 0.36); F(c, '#3cc46b');
+    circ(c, 0, -h * 0.85, h * 0.2); F(c, '#ff7ac6');
+    for (const [x, y] of [[-0.12, -0.3], [0.15, 0.1], [-0.1, 0.5]]) dot(c, x * h, y * h, h * 0.05, K);
+  }},
+  malagueta: {n: 'Malagueta', d(c, h) {
+    c.beginPath(); c.moveTo(-h * 0.55, -h * 0.55); c.bezierCurveTo(-h * 0.95, h * 0.3, 0, h * 0.95, h * 0.8, h * 0.85); c.bezierCurveTo(h * 0.15, h * 0.4, h * 0.1, -h * 0.3, -h * 0.15, -h * 0.7); c.closePath(); F(c, '#ff2b2b');
+    c.beginPath(); c.moveTo(-h * 0.6, -h * 0.62); c.quadraticCurveTo(-h * 0.35, -h * 0.9, -h * 0.1, -h * 0.72); c.quadraticCurveTo(-h * 0.2, -h * 0.95, -h * 0.05, -h * 1.05); c.stroke();
+    c.beginPath(); c.moveTo(-h * 0.6, -h * 0.62); c.quadraticCurveTo(-h * 0.35, -h * 0.85, -h * 0.1, -h * 0.72); c.lineTo(-h * 0.3, -h * 0.5); c.closePath(); F(c, '#3cc46b');
+    dot(c, -h * 0.3, -h * 0.15, h * 0.1, '#ffffffaa');
+  }},
+  caveira: {n: 'Caveira', d(c, h) {
+    rr(c, -h * 0.42, h * 0.3, h * 0.84, h * 0.62, h * 0.16); F(c, '#f4f4f4');
+    circ(c, 0, -h * 0.15, h * 0.78); F(c, '#f4f4f4');
+    for (const s of [-1, 1]) dot(c, s * h * 0.3, -h * 0.12, h * 0.22, K);
+    c.beginPath(); c.moveTo(0, h * 0.15); c.lineTo(-h * 0.1, h * 0.32); c.lineTo(h * 0.1, h * 0.32); c.closePath(); c.fillStyle = K; c.fill();
+    c.beginPath(); for (const x of [-0.2, 0, 0.2]) { c.moveTo(x * h, h * 0.62); c.lineTo(x * h, h * 0.9); } c.stroke();
+  }},
+  penis: {n: 'Pénis', hot: 1, d(c, h) {
+    for (const s of [-1, 1]) { circ(c, s * h * 0.34, h * 0.62, h * 0.36); F(c, SKIN); }
+    rr(c, -h * 0.3, -h * 0.55, h * 0.6, h * 1.2, h * 0.28); F(c, SKIN);
+    ell(c, 0, -h * 0.62, h * 0.4, h * 0.34); F(c, '#ff7f8f');
+    c.beginPath(); c.moveTo(0, -h * 0.9); c.lineTo(0, -h * 0.76); c.stroke();
+    for (const s of [-1, 1]) dot(c, s * h * 0.11, -h * 0.05, h * 0.06, K);
+    c.beginPath(); c.arc(0, h * 0.05, h * 0.12, 0.2, Math.PI - 0.2); c.lineWidth /= 1.5; c.stroke(); c.lineWidth *= 1.5;
+    for (const s of [-1, 1]) dot(c, s * h * 0.2, h * 0.12, h * 0.06, '#ff7f8f99');
+  }},
+  vagina: {n: 'Vagina', hot: 1, d(c, h) {
+    const al = (sx, sy) => { c.beginPath(); c.moveTo(0, -h * sy); c.bezierCurveTo(h * sx, -h * sy * 0.5, h * sx, h * sy * 0.5, 0, h * sy); c.bezierCurveTo(-h * sx, h * sy * 0.5, -h * sx, -h * sy * 0.5, 0, -h * sy); c.closePath(); };
+    al(0.85, 0.98); F(c, '#ff9fbd');
+    al(0.42, 0.72); F(c, '#e0457b');
+    al(0.1, 0.5); c.fillStyle = '#9e1f4f'; c.fill();
+    circ(c, 0, -h * 0.6, h * 0.1); F(c, '#ffd1e0');
+  }},
+  rabo: {n: 'Rabo', hot: 1, d(c, h) {
+    circ(c, -h * 0.42, h * 0.08, h * 0.6); F(c, SKIN);
+    circ(c, h * 0.42, h * 0.08, h * 0.6); F(c, SKIN);
+    c.beginPath(); c.moveTo(0, -h * 0.5); c.quadraticCurveTo(h * 0.05, -h * 0.2, 0, h * 0.05); c.stroke();
+    for (const s of [-1, 1]) { ell(c, s * h * 0.45, h * 0.25, h * 0.18, h * 0.1); c.fillStyle = '#ff7f8f66'; c.fill(); }
+  }},
+  mamas: {n: 'Mamas', hot: 1, d(c, h) {
+    for (const s of [-1, 1]) { circ(c, s * h * 0.46, h * 0.12, h * 0.54); F(c, SKIN); }
+    c.beginPath(); c.moveTo(-h * 0.1, -h * 0.55); c.quadraticCurveTo(0, -h * 0.2, h * 0.1, -h * 0.55); c.stroke();
+    for (const s of [-1, 1]) { circ(c, s * h * 0.52, h * 0.32, h * 0.08); c.fillStyle = '#e0457b'; c.fill(); dot(c, s * h * 0.25, -h * 0.12, h * 0.1, '#ffffff88'); }
+  }},
+  diabinho: {n: 'Diabinho', d(c, h) {
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * h * 0.6, -h * 0.35); c.lineTo(s * h * 0.75, -h * 1.0); c.lineTo(s * h * 0.25, -h * 0.65); c.closePath(); F(c, '#ffe94a'); }
+    circ(c, 0, h * 0.05, h * 0.78); F(c, '#e8203a');
+    for (const s of [-1, 1]) { circ(c, s * h * 0.28, -h * 0.08, h * 0.2); F(c, '#fff'); dot(c, s * h * 0.28 + h * 0.05, -h * 0.05, h * 0.09, K); }
+    c.beginPath(); c.arc(0, h * 0.25, h * 0.3, 0.3, Math.PI - 0.3); c.stroke();
+  }},
+};
+
+function drawSprite(c, id, x, y, size, o = {}) {
+  const s = SPR[id] || SPR.coracao, h = size / 2;
+  c.save(); c.translate(x, y);
+  if (o.ang != null && s.turn) c.rotate(o.ang + Math.PI / 2);
+  else if (o.rot != null) c.rotate(s.spin ? o.rot : Math.sin(o.rot) * 0.25);
+  if (o.flip && s.face) c.scale(-1, 1);
+  c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = Math.max(1.5, h * 0.14); c.strokeStyle = K;
+  s.d(c, h);
+  c.restore();
+}
+function preview(cvs, id, px) {
+  const d = Math.min(devicePixelRatio || 1, 2); cvs.width = cvs.height = px * d;
+  const c = cvs.getContext('2d'); c.clearRect(0, 0, px * d, px * d);
+  drawSprite(c, id, px * d / 2, px * d / 2, px * d * 0.78);
+}
+
+/* ---------- Configuração (config.js) ---------- */
+const CFG = Object.assign({subtitulo: '', vidas: 3, objetivo: 80, dificuldade: {}, deixarEscolherNoJogo: true,
+  jogador: {escolhido: 'coracao', opcoes: ['coracao']}, inimigo: {escolhido: 'estrela', opcoes: ['estrela']}}, window.REVEAL2ME || {});
+const valid = l => (Array.isArray(l) ? l : []).filter(id => SPR[id] && id !== 'diabinho');
+for (const r of ['jogador', 'inimigo']) {
+  const def = r === 'jogador' ? 'coracao' : 'estrela', o = CFG[r] || {};
+  const ops = valid(o.opcoes), esc = SPR[o.escolhido] && o.escolhido !== 'diabinho' ? o.escolhido : (ops[0] || def);
+  CFG[r] = {escolhido: esc, opcoes: ops.includes(esc) ? ops : [esc, ...ops]};
+}
+CFG.vidas = Math.max(1, Math.min(9, CFG.vidas | 0 || 3));
+if (CFG.subtitulo) $('#sub').textContent = CFG.subtitulo;
+$('#chars').hidden = !CFG.deixarEscolherNoJogo;
+
+let photos = [];
+const revealed = new Set();
+const pick = {jogador: CFG.jogador.escolhido, inimigo: CFG.inimigo.escolhido};
 const src = n => 'fotos/' + encodeURIComponent(n);
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({revealed: [...revealed]})); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify({revealed: [...revealed], jogador: pick.jogador, inimigo: pick.inimigo})); } catch (e) {}
 }
 function loadSaved(d) {
-  try { (JSON.parse(localStorage.getItem(KEY) || '{}').revealed || []).forEach(n => revealed.add(n)); } catch (e) {}
-  (d && d.revealed || []).forEach(n => revealed.add(n));
+  let o = {};
+  try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  o = Object.assign({}, d || {}, o);
+  (o.revealed || []).forEach(n => revealed.add(n));
+  if (CFG.deixarEscolherNoJogo) for (const r of ['jogador', 'inimigo']) if (CFG[r].opcoes.includes(o[r])) pick[r] = o[r];
 }
 
 async function listPhotos() {
@@ -200,7 +400,7 @@ function renderHome() {
   $('#play').hidden = !photos.length;
   $('#play').textContent = nx < 0 ? 'Ver galeria' : done ? `Continuar · nível ${nx + 1}` : 'Jogar';
   $('#grid').innerHTML = photos.map((n, i) => {
-    if (revealed.has(n)) return `<button class="tile" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src(n)}" alt="" loading="lazy"><span class="n">${i + 1}</span></button>`;
+    if (revealed.has(n)) return `<button class="tile done" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src(n)}" alt="" loading="lazy"><span class="n">${i + 1}</span></button>`;
     if (i === nx) return `<button class="tile next" data-i="${i}"><span>Nível ${i + 1}</span></button>`;
     return `<button class="tile locked" data-i="${i}" aria-label="Nível ${i + 1} bloqueado">${LOCK}<span class="n">${i + 1}</span></button>`;
   }).join('');
@@ -212,22 +412,34 @@ $('#grid').addEventListener('click', e => {
   else if (playable(i)) startLevel(i);
   else { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
 });
-$('#play').addEventListener('click', () => {
-  const nx = nextIndex();
-  if (nx < 0) openViewer(0); else startLevel(nx);
-});
+$('#play').addEventListener('click', () => { const nx = nextIndex(); if (nx < 0) openViewer(0); else startLevel(nx); });
 let resetArmed = false;
 $('#reset').addEventListener('click', () => {
   if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Toca outra vez para apagar o progresso'; setTimeout(() => { resetArmed = false; $('#reset').textContent = 'Recomeçar do zero'; }, 3000); return; }
   revealed.clear(); save(); resetArmed = false; $('#reset').textContent = 'Recomeçar do zero'; renderHome();
 });
 
+/* ---------- Personagens ---------- */
+function renderOpts() {
+  for (const [r, el] of [['jogador', '#oPlayer'], ['inimigo', '#oEnemy']]) {
+    const ops = CFG[r].opcoes, normal = ops.filter(id => !SPR[id].hot), hot = ops.filter(id => SPR[id].hot);
+    const chips = l => `<div class="chips">${l.map(id => `<button class="chip" data-r="${r}" data-id="${id}" aria-pressed="${pick[r] === id}"><canvas></canvas>${SPR[id].n}</button>`).join('')}</div>`;
+    $(el).innerHTML = (normal.length ? chips(normal) : '') + (hot.length ? `<h4>Picante</h4>${chips(hot)}` : '');
+  }
+  document.querySelectorAll('#opts .chip').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, 56));
+}
+$('#chars').onclick = () => { renderOpts(); $('#opts').hidden = false; };
+$('#opts').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  pick[b.dataset.r] = b.dataset.id; save();
+  document.querySelectorAll(`#opts .chip[data-r="${b.dataset.r}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+$('#oClose').onclick = $('#oDone').onclick = () => { $('#opts').hidden = true; };
+
 /* ---------- Galeria ---------- */
 let vi = 0;
 const shown = () => photos.map((n, i) => i).filter(i => revealed.has(photos[i]));
-function openViewer(i) {
-  vi = i; $('#viewer').hidden = false; showV();
-}
+function openViewer(i) { vi = i; $('#viewer').hidden = false; showV(); }
 function showV() {
   const list = shown(), k = list.indexOf(vi);
   $('#vImg').src = src(photos[vi]);
@@ -246,60 +458,77 @@ const cv = $('#cv'), ctx = cv.getContext('2d');
 const pat = document.createElement('canvas'), cover = document.createElement('canvas');
 let G = null; // estado do nível
 
+// Dificuldade: o objetivo é sempre o mesmo; sobem os inimigos, os diabinhos e a velocidade.
+function range(v, a, b) { return Array.isArray(v) && v.length === 2 && v.every(x => isFinite(x)) ? v.map(Number) : [a, b]; }
 function config(i, n) {
   const t = n > 1 ? i / (n - 1) : 0; // 0 no primeiro nível, 1 no último
+  const D = CFG.dificuldade || {}, [b0, b1] = range(D.inimigos, 1, 4), [p0, p1] = range(D.diabinhos, 0, 2), [v0, v1] = range(D.velocidade, 7, 14);
+  const step = (a, b) => Math.round(Math.min(b, a + Math.floor(t * (b - a + 1)))); // degraus iguais ao longo dos níveis
   return {
-    balls: 1 + Math.round(t * 3),
-    ballSpeed: 8 + t * 6,
-    land: (t >= 0.5 ? 1 : 0) + (t >= 0.9 ? 1 : 0),
-    target: 70 + Math.round(t * 10),
+    balls: Math.max(1, step(b0, b1)),
+    ballSpeed: v0 + (v1 - v0) * t,
+    patrols: Math.max(0, step(p0, p1)),
+    target: Math.max(10, Math.min(98, Math.round(+CFG.objetivo || 80))),
     speed: 14,
   };
 }
 
-function loadImg(s) {
-  return new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = s; });
-}
+function loadImg(s) { return new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = s; }); }
 
 async function startLevel(i) {
-  $('#home').hidden = true; $('#viewer').hidden = true; $('#game').hidden = false;
-  hideOv(); $('#hint').textContent = 'A carregar a foto…';
+  $('#home').hidden = true; $('#viewer').hidden = true; $('#opts').hidden = true; $('#game').hidden = false;
+  hideOv(); hint('A carregar a foto…');
   let img;
   try { await document.fonts.load('40px "Lilita One"'); } catch (e) {}
-  try { img = await loadImg(src(photos[i])); } catch (e) { $('#hint').textContent = 'Não foi possível carregar esta foto.'; return; }
+  try { img = await loadImg(src(photos[i])); } catch (e) { hint('Não foi possível carregar esta foto.'); return; }
   const c = config(i, photos.length);
-  const long = 70, ar = img.naturalWidth / img.naturalHeight;
+  const long = 60, ar = img.naturalWidth / img.naturalHeight;
   const cols = ar >= 1 ? long : Math.max(30, Math.round(long * ar));
   const rows = ar >= 1 ? Math.max(30, Math.round(long / ar)) : long;
-  const grid = new Uint8Array(cols * rows); // 0 capa, 1 revelado, 2 rasto
+  const grid = new Uint8Array(cols * rows); // 0 por revelar, 1 revelado, 2 rasto
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
-    if (x < 2 || y < 2 || x >= cols - 2 || y >= rows - 2) grid[y * cols + x] = 1;
+    if (x === 0 || y === 0 || x === cols - 1 || y === rows - 1) grid[y * cols + x] = 1;
   let base = 0; for (const v of grid) base += v;
-  G = {i, img, c, cols, rows, grid, base, lives: 3, state: 'ready', trail: [], pct: 0, inv: 0, fade: 1, flash: 0,
-    p: {x: cols >> 1, y: 0, dx: 0, dy: 0, nx: null, drawing: false, sx: 0, sy: 0, acc: 0},
-    balls: [], land: []};
+  G = {i, img, c, cols, rows, grid, base, lives: CFG.vidas, state: 'ready', trail: [], pct: 0, inv: 0, fade: 1, flash: 0,
+    p: {x: cols >> 1, y: 0, dx: 0, dy: 0, nx: null, drawing: false, sx: 0, sy: 0, acc: 0, ang: 0, flip: false},
+    balls: [], pats: []};
   for (let k = 0; k < c.balls; k++) {
     let x, y;
-    do { x = 4 + Math.random() * (cols - 8); y = 4 + Math.random() * (rows - 8); } while (Math.hypot(x - cols / 2, y) < 14);
+    do { x = 4 + Math.random() * (cols - 8); y = 4 + Math.random() * (rows - 8); } while (Math.hypot(x - cols / 2, y) < 12);
     const a = Math.PI / 4 + (Math.random() * 4 | 0) * Math.PI / 2;
     G.balls.push({x, y, vx: Math.cos(a) * c.ballSpeed, vy: Math.sin(a) * c.ballSpeed, rot: Math.random() * 6});
   }
-  for (let k = 0; k < c.land; k++)
-    G.land.push({x: k ? 1 : cols - 1, y: rows - 1, vx: (k ? 1 : -1) * c.ballSpeed * 0.55, vy: -c.ballSpeed * 0.55, rot: 0});
+  for (let k = 0; k < c.patrols; k++) {
+    const x = k ? 0 : cols - 1, y = k ? rows >> 1 : rows - 1;
+    G.pats.push({x, y, px: x, py: y, tx: x, ty: y, t: 0, rot: 0});
+  }
+  G.pats.forEach(e => patNext(e));
   $('#lvl').textContent = `Nível ${i + 1} de ${photos.length}`;
   $('#pt').textContent = c.target + '%';
-  $('#hint').textContent = 'Desliza o dedo para mudar de direção. Toca para parar.';
-  updHud();
-  resize();
+  hint('Desliza o dedo para mudar de direção. Toca para parar.');
+  updHud(); resize();
   $('#sTitle').textContent = `Nível ${i + 1}`;
-  $('#sGoal').textContent = `Revela ${c.target}% da foto para a desbloquear.` + (c.balls > 1 ? ` Há ${c.balls} estrelas a fugir de ti.` : '');
-  $('#sLand').hidden = !c.land;
+  $('#sGoal').textContent = `Revela ${c.target}% da foto para a desbloquear.`;
+  // Explicações só quando há algo novo: no primeiro nível e quando os diabinhos aparecem pela primeira vez
+  const first = i === 0, newPatrol = c.patrols > 0 && (i === 0 || config(i - 1, photos.length).patrols === 0);
+  document.querySelectorAll('#ovStart .intro').forEach(li => li.hidden = !first);
+  $('#sLand').hidden = !newPatrol;
+  $('#ovStart .how').hidden = !first && !newPatrol;
+  document.querySelectorAll('.how canvas').forEach(cn => preview(cn, {player: pick.jogador, enemy: pick.inimigo, patrol: 'diabinho'}[cn.dataset.who], 36));
   showOv('#ovStart');
+}
+
+let hintT = 0;
+const HINT = 'Desliza o dedo para mudar de direção. Toca para parar.';
+function hint(t, hot) {
+  const el = $('#hint'); el.textContent = t; el.classList.toggle('hot', !!hot);
+  clearTimeout(hintT);
+  if (hot) hintT = setTimeout(() => hint(HINT), 1800);
 }
 
 function resize() {
   if (!G) return;
-  const st = $('#stage'), aw = st.clientWidth - 20, ah = st.clientHeight - 20;
+  const st = $('#stage'), aw = st.clientWidth - 24, ah = st.clientHeight - 24;
   const ar = G.cols / G.rows;
   let w = aw, h = aw / ar; if (h > ah) { h = ah; w = ah * ar; }
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -309,29 +538,24 @@ function resize() {
   drawPattern(); rebuildCover(); draw();
 }
 
-function heart(c, x, y, s) {
-  const h = s / 2; c.beginPath(); c.moveTo(x, y + h * 0.9);
-  c.bezierCurveTo(x - h * 1.3, y + h * 0.05, x - h * 0.9, y - h * 1.05, x, y - h * 0.4);
-  c.bezierCurveTo(x + h * 0.9, y - h * 1.05, x + h * 1.3, y + h * 0.05, x, y + h * 0.9);
-  c.closePath();
-}
-
 function drawPattern() {
   const c = pat.getContext('2d'), W = pat.width, H = pat.height;
   c.fillStyle = '#2e5bff'; c.fillRect(0, 0, W, H);
   const s = W / 10;
   for (let y = 0, r = 0; y * s * 0.87 < H + s; y++, r++) for (let x = -1; x * s < W + s; x++) {
     c.fillStyle = (x + y) % 3 ? '#ffffff2a' : '#ffe94a66';
-    c.beginPath(); c.arc(x * s + (r % 2) * s / 2, y * s * 0.87, s * 0.16, 0, 7); c.fill();
+    circ(c, x * s + (r % 2) * s / 2, y * s * 0.87, s * 0.16); c.fill();
   }
   c.font = `${Math.round(H * 0.5)}px "Lilita One", Impact, sans-serif`;
   c.textAlign = 'center'; c.textBaseline = 'middle';
   c.save(); c.translate(W / 2, H / 2); c.rotate(-0.12);
-  c.lineJoin = 'round'; c.lineWidth = H * 0.02; c.strokeStyle = '#141414'; c.fillStyle = '#ffe94a';
-  c.fillStyle = '#141414'; c.fillText('?', H * 0.025, H * 0.025);
+  c.lineJoin = 'round'; c.lineWidth = H * 0.02; c.strokeStyle = K;
+  c.fillStyle = K; c.fillText('?', H * 0.025, H * 0.025);
   c.fillStyle = '#ffe94a'; c.strokeText('?', 0, 0); c.fillText('?', 0, 0);
   c.restore();
 }
+
+const cell = (x, y) => (x < 0 || y < 0 || x >= G.cols || y >= G.rows) ? 3 : G.grid[y * G.cols + x]; // 3 = fora do campo
 
 function rebuildCover() {
   const c = cover.getContext('2d'), {cols, rows, grid} = G, cw = cover.width / cols, ch = cover.height / rows;
@@ -345,9 +569,53 @@ function rebuildCover() {
       x = e;
     }
   }
+  // linha branca no limite da parte por revelar
+  c.strokeStyle = '#ffffffd0'; c.lineWidth = Math.max(1, cw * 0.2); c.beginPath();
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (grid[y * cols + x] === 1) continue;
+    const X = x * cw, Y = y * ch;
+    if (cell(x, y - 1) === 1) { c.moveTo(X, Y); c.lineTo(X + cw, Y); }
+    if (cell(x, y + 1) === 1) { c.moveTo(X, Y + ch); c.lineTo(X + cw, Y + ch); }
+    if (cell(x - 1, y) === 1) { c.moveTo(X, Y); c.lineTo(X, Y + ch); }
+    if (cell(x + 1, y) === 1) { c.moveTo(X + cw, Y); c.lineTo(X + cw, Y + ch); }
+  }
+  c.stroke();
 }
 
-const cell = (x, y) => (x < 0 || y < 0 || x >= G.cols || y >= G.rows) ? 3 : G.grid[y * G.cols + x]; // 3 = fora do campo
+// Contorno: célula revelada encostada (também na diagonal) a uma parte por revelar
+function isEdge(x, y) {
+  if (cell(x, y) !== 1) return false;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const v = cell(x + dx, y + dy); if (v === 0 || v === 2) return true; }
+  return false;
+}
+function nearestEdge(x, y) {
+  if (isEdge(x, y)) return [x, y];
+  const {cols, rows} = G, seen = new Uint8Array(cols * rows), q = [[x, y]]; seen[y * cols + x] = 1;
+  for (let h = 0; h < q.length; h++) {
+    const [a, b] = q[h];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = a + dx, ny = b + dy;
+      if (cell(nx, ny) !== 1 || seen[ny * cols + nx]) continue;
+      if (isEdge(nx, ny)) return [nx, ny];
+      seen[ny * cols + nx] = 1; q.push([nx, ny]);
+    }
+  }
+  return [x, y];
+}
+
+// Diabinho que ficou dentro da zona revelada: volta ao contorno, longe do jogador
+function safeEdge() {
+  const {cols, rows} = G, p = G.p, far = [];
+  let best = null, bd = -1;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    if (!isEdge(x, y)) continue;
+    const d = Math.hypot(x - p.x, y - p.y);
+    if (d >= 18) far.push([x, y]);
+    if (d > bd) { bd = d; best = [x, y]; }
+  }
+  return far.length ? far[Math.random() * far.length | 0] : best || [p.x, p.y];
+}
+function placePat(e) { [e.x, e.y] = safeEdge(); e.px = e.x; e.py = e.y; e.t = 0; patNext(e); }
 
 function stepPlayer() {
   const p = G.p;
@@ -356,63 +624,98 @@ function stepPlayer() {
     if (!(p.drawing && dx === -p.dx && dy === -p.dy)) { p.dx = dx; p.dy = dy; }
   }
   if (!p.dx && !p.dy) return;
-  const x = p.x + p.dx, y = p.y + p.dy;
-  if (x < 0 || y < 0 || x >= G.cols || y >= G.rows) { p.dx = p.dy = 0; return; }
-  const k = y * G.cols + x, v = G.grid[k];
-  if (v === 2) { die(); return; }
-  if (v === 0) {
-    if (!p.drawing) { p.drawing = true; p.sx = p.x; p.sy = p.y; }
-    G.grid[k] = 2; G.trail.push(k);
+  p.ang = Math.atan2(p.dy, p.dx); if (p.dx) p.flip = p.dx < 0;
+  const x = p.x + p.dx, y = p.y + p.dy, v = cell(x, y);
+  if (v === 3) { p.dx = p.dy = 0; return; }
+  const k = y * G.cols + x;
+  if (v === 2) { die('Tocaste no teu próprio rasto.'); return; }
+  if (!p.drawing) {
+    if (v === 0) { p.drawing = true; p.sx = p.x; p.sy = p.y; G.grid[k] = 2; G.trail.push(k); }
+    else if (!isEdge(x, y)) { p.dx = p.dy = 0; return; } // só anda pelo contorno
+    p.x = x; p.y = y;
+    return;
   }
-  p.x = x; p.y = y;
-  if (v === 1 && p.drawing) { p.drawing = false; p.dx = p.dy = 0; capture(); }
+  if (v === 0) { G.grid[k] = 2; G.trail.push(k); p.x = x; p.y = y; return; }
+  p.x = x; p.y = y; p.drawing = false; p.dx = p.dy = 0; capture();
 }
 
 function capture() {
   const {grid, cols, rows} = G;
   for (const k of G.trail) grid[k] = 1;
   G.trail = [];
-  const seen = new Uint8Array(cols * rows), st = [];
-  for (const b of G.balls) {
-    const k = Math.floor(b.y) * cols + Math.floor(b.x);
-    if (grid[k] === 0 && !seen[k]) { seen[k] = 1; st.push(k); }
+  // separa as zonas por revelar
+  const comp = new Int32Array(cols * rows).fill(-1), sizes = [];
+  for (let s = 0; s < grid.length; s++) {
+    if (grid[s] !== 0 || comp[s] >= 0) continue;
+    const id = sizes.length, st = [s]; comp[s] = id; let n = 0;
+    while (st.length) {
+      const k = st.pop(), x = k % cols; n++;
+      for (const m of [k - cols, k + cols, x > 0 ? k - 1 : -1, x < cols - 1 ? k + 1 : -1])
+        if (m >= 0 && m < grid.length && grid[m] === 0 && comp[m] < 0) { comp[m] = id; st.push(m); }
+    }
+    sizes.push(n);
   }
-  while (st.length) {
-    const k = st.pop(), x = k % cols;
-    for (const n of [k - cols, k + cols, x > 0 ? k - 1 : -1, x < cols - 1 ? k + 1 : -1])
-      if (n >= 0 && n < grid.length && !seen[n] && grid[n] === 0) { seen[n] = 1; st.push(n); }
-  }
+  // Fica por revelar só a maior zona com inimigos. As outras são reveladas e os inimigos lá dentro eliminados.
+  const ballComp = G.balls.map(b => comp[Math.floor(b.y) * cols + Math.floor(b.x)]);
+  let keep = -1;
+  for (const c of ballComp) if (c >= 0 && (keep < 0 || sizes[c] > sizes[keep])) keep = c;
+  const before = G.balls.length;
+  G.balls = G.balls.filter((b, j) => ballComp[j] === keep);
   let land = 0;
-  for (let k = 0; k < grid.length; k++) { if (grid[k] === 0 && !seen[k]) grid[k] = 1; land += grid[k] === 1; }
+  for (let k = 0; k < grid.length; k++) { if (grid[k] === 0 && comp[k] !== keep) grid[k] = 1; land += grid[k] === 1; }
+  const gone = before - G.balls.length;
+  if (gone) hint(gone > 1 ? `${gone} inimigos eliminados!` : 'Inimigo eliminado!', true);
+  const p = G.p; [p.x, p.y] = nearestEdge(p.x, p.y);
+  for (const e of G.pats) {
+    if (!isEdge(e.x, e.y)) placePat(e);
+    else if (!isEdge(e.tx, e.ty)) { e.t = 0; e.px = e.x; e.py = e.y; patNext(e); }
+  }
   G.pct = Math.floor((land - G.base) / (grid.length - G.base) * 100);
   rebuildCover(); updHud();
   if (G.pct >= G.c.target) win();
 }
 
-function die() {
+function die(msg) {
   if (G.inv > 0 || G.state !== 'play') return;
   const p = G.p;
   for (const k of G.trail) G.grid[k] = 0;
   G.trail = [];
   if (p.drawing) { p.x = p.sx; p.y = p.sy; }
   p.drawing = false; p.dx = p.dy = 0; p.nx = null; p.acc = 0;
-  G.lives--; G.inv = 1.6; G.flash = 1;
-  try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+  G.lives--; G.flash = 1;
+  try { navigator.vibrate && navigator.vibrate(150); } catch (e) {}
   updHud();
   if (G.lives <= 0) {
     G.state = 'lost';
-    $('#lText').textContent = `Chegaste a ${G.pct}% — precisavas de ${G.c.target}%.`;
+    $('#lText').textContent = `${msg} Chegaste a ${G.pct}%, precisavas de ${G.c.target}%.`;
     showOv('#ovLose');
+  } else {
+    G.state = 'dead';
+    $('#dText').textContent = `${msg} ${G.lives === 1 ? 'Resta 1 vida' : `Restam ${G.lives} vidas`}.`;
+    showOv('#ovDie');
   }
 }
 
-function moveBall(b, dt, wall) {
-  const r = 0.45, sx = Math.sign(b.vx), sy = Math.sign(b.vy);
+function moveBall(b, dt) {
+  const r = 0.45, sx = Math.sign(b.vx), sy = Math.sign(b.vy), wall = v => v === 1 || v === 3;
   const nx = b.x + b.vx * dt;
   if (wall(cell(Math.floor(nx + sx * r), Math.floor(b.y)))) b.vx = -b.vx; else b.x = nx;
   const ny = b.y + b.vy * dt;
   if (wall(cell(Math.floor(b.x), Math.floor(ny + sy * r)))) b.vy = -b.vy; else b.y = ny;
   if (wall(cell(Math.floor(b.x + Math.sign(b.vx) * r), Math.floor(b.y + Math.sign(b.vy) * r)))) { if (Math.random() < 0.5) b.vx = -b.vx; else b.vy = -b.vy; }
+}
+
+// Diabinhos: andam de célula em célula pelo contorno
+function patNext(e) {
+  const opts = [];
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const x = e.x + dx, y = e.y + dy;
+    if (isEdge(x, y) && !(x === e.px && y === e.py)) opts.push([x, y, dx === e.x - e.px && dy === e.y - e.py]);
+  }
+  if (!opts.length) { if (isEdge(e.px, e.py) && (e.px !== e.x || e.py !== e.y)) opts.push([e.px, e.py, false]); else { e.tx = e.x; e.ty = e.y; return; } }
+  const straight = opts.find(o => o[2]);
+  const o = straight && Math.random() < 0.75 ? straight : opts[Math.random() * opts.length | 0];
+  e.tx = o[0]; e.ty = o[1];
 }
 
 function update(dt) {
@@ -425,78 +728,49 @@ function update(dt) {
   for (const b of G.balls) {
     const n = Math.ceil(Math.hypot(b.vx, b.vy) * dt / 0.2);
     for (let s = 0; s < n; s++) {
-      moveBall(b, dt / n, v => v === 1 || v === 3);
+      moveBall(b, dt / n);
       const under = cell(Math.floor(b.x), Math.floor(b.y));
       const ahead = cell(Math.floor(b.x + Math.sign(b.vx) * 0.45), Math.floor(b.y + Math.sign(b.vy) * 0.45));
-      if (under === 2 || ahead === 2 || (p.drawing && Math.hypot(b.x - px, b.y - py) < 0.9)) { die(); return; }
+      if (under === 2 || ahead === 2) { die('Um inimigo tocou no teu rasto.'); return; }
+      if (p.drawing && Math.hypot(b.x - px, b.y - py) < 1.3) { die('Um inimigo apanhou-te.'); return; }
     }
-    b.rot += dt * 4;
+    b.rot += dt * 3;
   }
-  for (const e of G.land) {
-    const n = Math.ceil(Math.hypot(e.vx, e.vy) * dt / 0.2);
-    for (let s = 0; s < n; s++) {
-      moveBall(e, dt / n, v => v !== 1);
-      if (Math.hypot(e.x - px, e.y - py) < 0.95) { die(); return; }
-    }
-    e.rot += dt * 3;
+  for (const e of G.pats) {
+    e.t += dt * G.c.ballSpeed * 0.6;
+    while (e.t >= 1) { e.t -= 1; e.px = e.x; e.py = e.y; e.x = e.tx; e.y = e.ty; if (!isEdge(e.x, e.y)) { placePat(e); continue; } patNext(e); }
+    e.rot += dt * 4;
+    const ex = e.x + (e.tx - e.x) * e.t + 0.5, ey = e.y + (e.ty - e.y) * e.t + 0.5;
+    if (Math.hypot(ex - px, ey - py) < 1.1) { die('Um diabinho apanhou-te.'); return; }
   }
 }
 
 function draw() {
   if (!G) return;
   const W = cv.width, H = cv.height, cw = W / G.cols, ch = H / G.rows, im = G.img;
-  // foto ajustada ao campo (corte central)
   const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), iw = im.naturalWidth * s, ih = im.naturalHeight * s;
   ctx.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih);
   if (G.fade > 0) { ctx.globalAlpha = G.fade; ctx.drawImage(cover, 0, 0); ctx.globalAlpha = 1; }
   if (G.state === 'won') return;
-  // rasto
   ctx.fillStyle = '#ff5a36';
   for (const k of G.trail) { const x = k % G.cols, y = (k / G.cols) | 0; ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5); }
-  // estrelas
-  for (const b of G.balls) {
-    const x = b.x * cw, y = b.y * ch, r = cw * 1.7;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot * 0.5);
-    ctx.beginPath();
-    for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5 - Math.PI / 2, rr = j % 2 ? r * 0.48 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-    ctx.closePath(); ctx.fillStyle = '#ffe94a'; ctx.fill();
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, cw * 0.4); ctx.strokeStyle = '#141414'; ctx.stroke();
-    ctx.restore();
-  }
-  // bonecos que andam pela zona revelada
-  for (const e of G.land) {
-    const x = e.x * cw, y = e.y * ch + Math.sin(e.rot * 3) * cw * 0.2, r = cw * 1.7;
-    ctx.save(); ctx.translate(x, y);
-    ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0);
-    for (let j = 0; j <= 4; j++) ctx.lineTo(r - j * r / 2, r * (j % 2 ? 0.55 : 0.9));
-    ctx.closePath(); ctx.fillStyle = '#ff7ac6'; ctx.fill();
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, cw * 0.4); ctx.strokeStyle = '#141414'; ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * 0.38, -r * 0.15, r * 0.3, 0, 7); ctx.arc(r * 0.38, -r * 0.15, r * 0.3, 0, 7); ctx.fill();
-    const lx = Math.sign(e.vx) * r * 0.1;
-    ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(-r * 0.38 + lx, -r * 0.12, r * 0.14, 0, 7); ctx.arc(r * 0.38 + lx, -r * 0.12, r * 0.14, 0, 7); ctx.fill();
-    ctx.restore();
-  }
-  // coração
+  for (const b of G.balls) drawSprite(ctx, pick.inimigo, b.x * cw, b.y * ch, cw * 3.8, {rot: b.rot});
+  for (const e of G.pats) drawSprite(ctx, 'diabinho', (e.x + (e.tx - e.x) * e.t + 0.5) * cw, (e.y + (e.ty - e.y) * e.t + 0.5) * ch, cw * 3.6, {rot: e.rot});
   const p = G.p;
-  if (!(G.inv > 0 && Math.floor(G.inv * 10) % 2)) {
-    const x = (p.x + 0.5) * cw, y = (p.y + 0.5) * ch, sz = cw * 3.4;
-    heart(ctx, x, y, sz);
-    ctx.fillStyle = '#ff5a36'; ctx.fill();
-    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, cw * 0.45); ctx.strokeStyle = '#141414'; ctx.stroke();
-    ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(x - sz * 0.17, y - sz * 0.12, sz * 0.08, 0, 7); ctx.fill();
-  }
+  if (!(G.inv > 0 && Math.floor(G.inv * 10) % 2))
+    drawSprite(ctx, pick.jogador, (p.x + 0.5) * cw, (p.y + 0.5) * ch, cw * 4.2, {ang: p.ang, flip: p.flip});
   if (G.flash > 0) { ctx.fillStyle = `rgba(255,90,54,${G.flash * 0.45})`; ctx.fillRect(0, 0, W, H); }
 }
 
 function updHud() {
-  $('#lives').innerHTML = [0, 1, 2].map(k => HEART(k < G.lives ? '#ff5a36' : '#fff')).join('');
+  $('#lives').innerHTML = Array.from({length: CFG.vidas}, (_, k) => HEART(k < G.lives ? '#ff5a36' : '#2a2a2a')).join('');
   $('#pv').textContent = G.pct + '%';
   $('#fill').style.width = Math.min(100, G.pct / G.c.target * 100) + '%';
 }
 
 function win() {
   G.state = 'won'; G.p.drawing = false;
-  const name = photos[G.i]; revealed.add(name); save();
+  revealed.add(photos[G.i]); save();
   const nx = nextIndex();
   $('#wTitle').textContent = nx < 0 ? 'Todas reveladas!' : 'Revelada!';
   $('#wText').textContent = nx < 0 ? `Desbloqueaste as ${photos.length} fotos. Estão todas na galeria.` : `Foto ${G.i + 1} de ${photos.length} desbloqueada.`;
@@ -518,9 +792,10 @@ requestAnimationFrame(loop);
 
 /* ---------- Sobreposições ---------- */
 function hideOv() { document.querySelectorAll('.ov').forEach(o => o.hidden = true); }
-function showOv(id) { hideOv(); $(id).hidden = false; const b = $(id).querySelector('.btn:not([hidden]):last-of-type') || $(id).querySelector('.btn'); b && b.focus({preventScroll: true}); }
+function showOv(id) { hideOv(); $(id).hidden = false; const b = [...$(id).querySelectorAll('.btn')].filter(x => !x.hidden).pop(); b && b.focus({preventScroll: true}); }
 function toMenu() { G = null; hideOv(); $('#game').hidden = true; $('#home').hidden = false; renderHome(); }
 $('#go').onclick = () => { hideOv(); G.state = 'play'; };
+$('#dGo').onclick = () => { hideOv(); G.state = 'play'; G.inv = 1.2; };
 $('#resume').onclick = () => { hideOv(); if (G) G.state = 'play'; };
 $('#back').onclick = toMenu;
 $('#wMenu').onclick = toMenu;
@@ -544,11 +819,10 @@ $('#game').addEventListener('pointermove', e => {
   if (Math.abs(dx) > Math.abs(dy)) steer(Math.sign(dx), 0); else steer(0, Math.sign(dy));
   tp.x = e.clientX; tp.y = e.clientY; tp.moved = true;
 });
-const endTouch = () => {
+$('#game').addEventListener('pointerup', () => {
   if (tp && !tp.moved && performance.now() - tp.t < 300 && G && G.state === 'play' && !G.p.drawing) { G.p.dx = G.p.dy = 0; G.p.nx = null; }
   tp = null;
-};
-$('#game').addEventListener('pointerup', endTouch);
+});
 $('#game').addEventListener('pointercancel', () => { tp = null; });
 addEventListener('keydown', e => {
   if (!$('#viewer').hidden) {
@@ -569,9 +843,9 @@ async function boot(d) {
   renderHome();
 }
 const hot = window.claude && window.claude.hot;
-if (hot) hot.snapshot(() => ({revealed: [...revealed]}));
+if (hot) hot.snapshot(() => ({revealed: [...revealed], jogador: pick.jogador, inimigo: pick.inimigo}));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
-window.__r2m = {get G() { return G; }, startLevel, revealed, get photos() { return photos; }};
+window.__r2m = {get G() { return G; }, startLevel, revealed, pick, get photos() { return photos; }, SPR, drawSprite};
 }
 </script>
 </body>
