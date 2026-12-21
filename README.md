@@ -35,7 +35,7 @@ Bonecos disponíveis: `coracao`, `carro`, `foguete`, `gato`, `pato`, `batom`, `a
 ## Publicação no Vercel
 
 1. Em *Settings → Build and Deployment* do projeto no Vercel: **Framework Preset: Other**, **Build Command: `npm run build`** (ou deixa o valor por defeito, que usa o `package.json`), **Output Directory** vazio.
-2. Cada alteração no GitHub (adicionar ou apagar fotos, mudar o `config.js`) publica o site de novo. O build corre `scripts/gerar-fotos.js`, que cria a lista `fotos/fotos.json`.
+2. Cada alteração no GitHub (adicionar ou apagar fotos, mudar o `config.js`) publica o site de novo. O build corre `scripts/gerar-fotos.js`, que cria a lista `fotos/fotos.json` e copia o site para a pasta `public/`, que é a que o Vercel publica.
 3. Plano B: se a lista não existir, o jogo pergunta ao GitHub (repositório indicado em `repositorioGitHub` no `config.js`) que fotos estão na pasta. Só funciona se o repositório for público.
 
 O fluxo `.github/workflows/publicar.yml` serve apenas para publicar no GitHub Pages, se um dia quiseres. Só corre quando o lanças à mão.
