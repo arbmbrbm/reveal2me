@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Reveal2Me</title>
-<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa azul para revelar uma foto escondida, ao estilo de Qix e Xonix. Cada nível revela uma foto que fica guardada numa galeria, e há um contacto por email para enviar sugestões e imagens. Visual pop sobre fundo preto, com amarelo, azul elétrico e coral; o jogador e os inimigos são bonecos cartoon que se podem escolher.">
+<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa azul para revelar uma foto escondida, ao estilo de Qix e Xonix. Primeiro escolhe-se o tema (homens ou mulheres); cada nível revela uma foto que fica guardada numa galeria, e há um contacto por email para enviar sugestões e imagens. Visual pop sobre fundo preto, com amarelo, azul elétrico e coral; o jogador e os inimigos são bonecos cartoon que se podem escolher.">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,26 +53,46 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #contact h3{font-size:26px;color:var(--yellow)}
 #contact p{color:var(--mute);margin:8px 0 16px}
 #mail{display:inline-flex;align-items:center;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
+#themes h2{font-size:28px;text-align:center;margin:6px 0 16px}
+#tlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.theme{position:relative;min-height:190px;border-radius:20px;border:3px solid #000;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:16px;text-align:left;box-shadow:5px 5px 0 var(--yellow);background:var(--blue) center/cover no-repeat}
+.theme:nth-child(2n){background-color:var(--coral)}
+.theme::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#000c)}
+.theme>*{position:relative}
+.theme b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:34px;line-height:1}
+.theme small{font-size:14px;font-weight:700;color:#ffffffd9;margin-top:4px}
+.theme.soon{opacity:.6;box-shadow:none;cursor:default}
+.theme:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+#lvTop{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#lvTop h2{font-size:30px;color:var(--yellow)}
+#levels .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #reset{display:block;margin:34px auto 0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <main id="home">
   <header>
     <h1>Reveal<b>2</b>Me</h1>
     <p id="sub">Revela a imagem, descobre quem está por baixo. Uma foto por nível.</p>
+  </header>
+  <section id="themes">
+    <h2>Escolhe o tema</h2>
+    <div id="tlist"></div>
+  </section>
+  <section id="levels" hidden>
+    <div id="lvTop"><button class="icon" id="toThemes" aria-label="Voltar aos temas">‹</button><h2 id="tName"></h2></div>
     <div class="row">
       <button class="btn" id="play">Jogar</button>
       <button class="btn ghost" id="chars">Personagens</button>
     </div>
     <p id="count"></p>
-  </header>
-  <div id="grid"></div>
-  <p id="empty" hidden>Não encontrei fotos. Confirma que a pasta <b>fotos/</b> tem imagens e que o site foi publicado com o comando de build <b>npm run build</b>.</p>
+    <div id="grid"></div>
+    <p id="empty" hidden>Ainda não há fotos neste tema.</p>
+    <button id="reset">Recomeçar este tema do zero</button>
+  </section>
   <section id="contact" hidden>
     <h3>Fala connosco</h3>
     <p>Tens comentários ou sugestões? Ou imagens que gostavas de ver na galeria? Envia-nos um email.</p>
     <a class="btn ghost" id="mail" href="#"></a>
   </section>
-  <button id="reset">Recomeçar do zero</button>
 </main>
 
 <style>
@@ -367,10 +387,18 @@ $('#chars').hidden = !CFG.deixarEscolherNoJogo;
   }
 }
 
-let photos = [];
-const revealed = new Set();
+// Temas: cada um tem a sua pasta de fotos, os seus níveis e o seu progresso
+const TEMAS = (Array.isArray(CFG.temas) && CFG.temas.length ? CFG.temas : [{id: 'homens', nome: 'Homens', pasta: 'fotos/homens'}, {id: 'mulheres', nome: 'Mulheres', pasta: 'fotos/mulheres'}])
+  .map((t, k) => ({id: String(t.id || 'tema' + k).replace(/[^\w-]/g, ''), nome: String(t.nome || t.id || 'Tema'), pasta: String(t.pasta || 'fotos').replace(/^\/+|\/+$/g, '').replace(/\.\.+/g, '')}))
+  .filter((t, k, a) => t.id && a.findIndex(x => x.id === t.id) === k);
+const byTheme = {};          // fotos de cada tema
+let T = TEMAS[0];            // tema escolhido
+let photos = [];             // fotos do tema escolhido
+const revealed = new Set();  // "tema:ficheiro" das fotos reveladas
 const pick = {jogador: CFG.jogador.escolhido, inimigo: CFG.inimigo.escolhido};
-const src = n => 'fotos/' + encodeURIComponent(n);
+const src = n => T.pasta + '/' + encodeURIComponent(n);
+const rk = (n, t = T) => t.id + ':' + n;
+const isRev = n => revealed.has(rk(n));
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify({revealed: [...revealed], jogador: pick.jogador, inimigo: pick.inimigo})); } catch (e) {}
@@ -379,13 +407,14 @@ function loadSaved(d) {
   let o = {};
   try { o = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
   o = Object.assign({}, d || {}, o);
-  (o.revealed || []).forEach(n => revealed.add(n));
+  // progresso antigo (sem tema) passa para o primeiro tema
+  (o.revealed || []).forEach(n => revealed.add(String(n).includes(':') ? n : rk(n, TEMAS[0])));
   if (CFG.deixarEscolherNoJogo) for (const r of ['jogador', 'inimigo']) if (CFG[r].opcoes.includes(o[r])) pick[r] = o[r];
 }
 
-async function listPhotos() {
+async function listPhotos(pasta) {
   try {
-    const r = await fetch('fotos/fotos.json', {cache: 'no-store'});
+    const r = await fetch(pasta + '/fotos.json', {cache: 'no-store'});
     if (r.ok) {
       const j = await r.json();
       const a = (Array.isArray(j) ? j : j.fotos || []).map(x => typeof x === 'string' ? x : x.file).filter(n => n && IMG.test(n));
@@ -401,25 +430,26 @@ async function listPhotos() {
   }
   if (/^[\w.-]+\/[\w.-]+$/.test(repo)) {
     try {
-      const r = await fetch(`https://api.github.com/repos/${repo}/contents/fotos`);
+      const r = await fetch(`https://api.github.com/repos/${repo}/contents/${pasta}`);
       if (r.ok) return (await r.json()).filter(f => f.type === 'file' && IMG.test(f.name)).map(f => f.name).sort(natural);
     } catch (e) {}
   }
   return [];
 }
 
-const nextIndex = () => photos.findIndex(n => !revealed.has(n));
-const playable = i => revealed.has(photos[i]) || i === nextIndex();
+const nextIndex = () => photos.findIndex(n => !isRev(n));
+const playable = i => isRev(photos[i]) || i === nextIndex();
 
 /* ---------- Menu ---------- */
 function renderHome() {
-  const done = photos.filter(n => revealed.has(n)).length, nx = nextIndex();
+  const done = photos.filter(isRev).length, nx = nextIndex();
+  $('#tName').textContent = T.nome;
   $('#count').textContent = photos.length ? `${done} de ${photos.length} fotos reveladas` : '';
   $('#empty').hidden = photos.length > 0;
   $('#play').hidden = !photos.length;
   $('#play').textContent = nx < 0 ? 'Ver galeria' : done ? `Continuar · nível ${nx + 1}` : 'Jogar';
   $('#grid').innerHTML = photos.map((n, i) => {
-    if (revealed.has(n)) return `<button class="tile done" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src(n)}" alt="" loading="lazy"><span class="n">${i + 1}</span></button>`;
+    if (isRev(n)) return `<button class="tile done" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src(n)}" alt="" loading="lazy"><span class="n">${i + 1}</span></button>`;
     if (i === nx) return `<button class="tile next" data-i="${i}"><span>Nível ${i + 1}</span></button>`;
     return `<button class="tile locked" data-i="${i}" aria-label="Nível ${i + 1} bloqueado">${LOCK}<span class="n">${i + 1}</span></button>`;
   }).join('');
@@ -427,16 +457,40 @@ function renderHome() {
 $('#grid').addEventListener('click', e => {
   const t = e.target.closest('.tile'); if (!t) return;
   const i = +t.dataset.i;
-  if (revealed.has(photos[i])) openViewer(i);
+  if (isRev(photos[i])) openViewer(i);
   else if (playable(i)) startLevel(i);
   else { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
 });
 $('#play').addEventListener('click', () => { const nx = nextIndex(); if (nx < 0) openViewer(0); else startLevel(nx); });
 let resetArmed = false;
 $('#reset').addEventListener('click', () => {
-  if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Toca outra vez para apagar o progresso'; setTimeout(() => { resetArmed = false; $('#reset').textContent = 'Recomeçar do zero'; }, 3000); return; }
-  revealed.clear(); save(); resetArmed = false; $('#reset').textContent = 'Recomeçar do zero'; renderHome();
+  const L = 'Recomeçar este tema do zero';
+  if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Toca outra vez para apagar o progresso deste tema'; setTimeout(() => { resetArmed = false; $('#reset').textContent = L; }, 3000); return; }
+  photos.forEach(n => revealed.delete(rk(n))); save(); resetArmed = false; $('#reset').textContent = L; renderHome();
 });
+
+/* ---------- Temas ---------- */
+function renderThemes() {
+  $('#themes').hidden = false; $('#levels').hidden = true;
+  $('#tlist').innerHTML = TEMAS.map((t, k) => {
+    const l = byTheme[t.id] || [], done = l.filter(n => revealed.has(rk(n, t)));
+    const bg = done.length ? ` style="background-image:url('${encodeURI(t.pasta)}/${encodeURIComponent(done[done.length - 1]).replace(/'/g, '%27')}')"` : '';
+    const info = l.length ? `${done.length} de ${l.length} reveladas` : 'Em breve';
+    return `<button class="theme${l.length ? '' : ' soon'}" data-k="${k}"${bg}${l.length ? '' : ' aria-disabled="true"'}><b></b><small>${info}</small></button>`;
+  }).join('');
+  document.querySelectorAll('#tlist .theme b').forEach((b, k) => { b.textContent = TEMAS[k].nome; });
+}
+function openTheme(t) {
+  T = t; photos = byTheme[t.id] || [];
+  $('#themes').hidden = true; $('#levels').hidden = false;
+  renderHome(); scrollTo(0, 0);
+}
+$('#tlist').addEventListener('click', e => {
+  const b = e.target.closest('.theme'); if (!b) return;
+  const t = TEMAS[+b.dataset.k];
+  if ((byTheme[t.id] || []).length) openTheme(t);
+});
+$('#toThemes').onclick = () => renderThemes();
 
 /* ---------- Personagens ---------- */
 function renderOpts() {
@@ -457,7 +511,7 @@ $('#oClose').onclick = $('#oDone').onclick = () => { $('#opts').hidden = true; }
 
 /* ---------- Galeria ---------- */
 let vi = 0;
-const shown = () => photos.map((n, i) => i).filter(i => revealed.has(photos[i]));
+const shown = () => photos.map((n, i) => i).filter(i => isRev(photos[i]));
 function openViewer(i) { vi = i; $('#viewer').hidden = false; showV(); }
 function showV() {
   const list = shown(), k = list.indexOf(vi);
@@ -789,7 +843,7 @@ function updHud() {
 
 function win() {
   G.state = 'won'; G.p.drawing = false;
-  revealed.add(photos[G.i]); save();
+  revealed.add(rk(photos[G.i])); save();
   const nx = nextIndex();
   $('#wTitle').textContent = nx < 0 ? 'Todas reveladas!' : 'Revelada!';
   $('#wText').textContent = nx < 0 ? `Desbloqueaste as ${photos.length} fotos. Estão todas na galeria.` : `Foto ${G.i + 1} de ${photos.length} desbloqueada.`;
@@ -858,13 +912,14 @@ addEventListener('keydown', e => {
 /* ---------- Arranque ---------- */
 async function boot(d) {
   loadSaved(d);
-  photos = await listPhotos();
-  renderHome();
+  const lists = await Promise.all(TEMAS.map(t => listPhotos(t.pasta)));
+  TEMAS.forEach((t, k) => { byTheme[t.id] = lists[k]; });
+  renderThemes();
 }
 const hot = window.claude && window.claude.hot;
 if (hot) hot.snapshot(() => ({revealed: [...revealed], jogador: pick.jogador, inimigo: pick.inimigo}));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
-window.__r2m = {get G() { return G; }, startLevel, revealed, pick, get photos() { return photos; }, SPR, drawSprite};
+window.__r2m = {get G() { return G; }, startLevel, revealed, pick, get photos() { return photos; }, openTheme, TEMAS, SPR, drawSprite};
 }
 </script>
 </body>

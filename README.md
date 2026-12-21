@@ -2,21 +2,25 @@
 
 Jogo para telemóvel ao estilo de Qix/Xonix: corta a capa azul para revelar a foto que está por baixo. Cada foto é um nível.
 
-## Fotos e níveis
+## Temas, fotos e níveis
 
-- Todas as imagens da pasta `fotos/` (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`) entram no jogo. **Número de níveis = número de fotos.**
+- Antes dos níveis, o jogador escolhe o tema. Os temas estão no `config.js` (`temas`), cada um com a sua pasta:
+  - **Homens** → `fotos/homens/`
+  - **Mulheres** → `fotos/mulheres/`
+- Todas as imagens (`.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`) da pasta de um tema entram nesse tema. **Número de níveis = número de fotos.** Um tema sem fotos aparece como «Em breve».
 - A ordem dos níveis é a ordem dos nomes dos ficheiros (`foto-01.jpg`, `foto-02.jpg`, …, `foto-10.jpg` vem depois de `foto-09.jpg`).
-- **Adicionar uma foto:** carrega o ficheiro para a pasta `fotos/` (no GitHub: abre a pasta → *Add file* → *Upload files*). Para pôr no fim, dá-lhe um número seguinte, por exemplo `foto-13.jpg`.
-- **Retirar uma foto:** apaga o ficheiro da pasta `fotos/`.
-- Depois de cada alteração, o site volta a ser publicado sozinho em 1 a 2 minutos.
-- A dificuldade distribui-se pelos níveis que existirem: o objetivo é sempre 80%, e o que sobe é o número de inimigos, de diabinhos e a velocidade (ver `config.js`).
-- O progresso fica guardado no telemóvel de quem joga, pelo nome de cada foto. Fotos já reveladas continuam reveladas mesmo que se acrescentem ou retirem outras. Se mudares o nome de uma foto, ela conta como nova.
+- **Adicionar fotos:** no GitHub, abre a pasta do tema → *Add file* → *Upload files*. Para criar a pasta `fotos/mulheres`, abre `fotos/`, faz *Upload files* e arrasta uma pasta chamada `mulheres` com as fotos lá dentro.
+- **Retirar uma foto:** apaga o ficheiro.
+- Cada alteração volta a publicar o site sozinha em 1 a 2 minutos.
+- O progresso fica guardado no telemóvel de quem joga, por tema e pelo nome de cada foto.
 
 ## Configuração: `config.js`
 
 O ficheiro `config.js` é o ficheiro de controlo. Lá podes mudar:
 
+- `temas`: os temas a escolher, com o nome e a pasta das fotos de cada um.
 - `subtitulo`: a frase por baixo do título.
+- `emailContacto`: email mostrado na caixa «Fala connosco» do ecrã inicial (vazio esconde a caixa).
 - `vidas`: vidas por nível.
 - `objetivo`: percentagem a revelar, igual em todos os níveis (80).
 - `dificuldade`: número de inimigos, de diabinhos e velocidade no primeiro e no último nível. Os níveis do meio sobem por degraus.
@@ -35,7 +39,7 @@ Bonecos disponíveis: `coracao`, `carro`, `foguete`, `gato`, `pato`, `batom`, `a
 ## Publicação no Vercel
 
 1. Em *Settings → Build and Deployment* do projeto no Vercel: **Framework Preset: Other**, **Build Command: `npm run build`** (ou deixa o valor por defeito, que usa o `package.json`), **Output Directory** vazio.
-2. Cada alteração no GitHub (adicionar ou apagar fotos, mudar o `config.js`) publica o site de novo. O build corre `scripts/gerar-fotos.js`, que cria a lista `fotos/fotos.json` e copia o site para a pasta `public/`, que é a que o Vercel publica.
+2. Cada alteração no GitHub (adicionar ou apagar fotos, mudar o `config.js`) publica o site de novo. O build corre `scripts/gerar-fotos.js`, que cria a lista `fotos.json` dentro da pasta de cada tema e copia o site para a pasta `public/`, que é a que o Vercel publica.
 3. Plano B: se a lista não existir, o jogo pergunta ao GitHub (repositório indicado em `repositorioGitHub` no `config.js`) que fotos estão na pasta. Só funciona se o repositório for público.
 
 O fluxo `.github/workflows/publicar.yml` serve apenas para publicar no GitHub Pages, se um dia quiseres. Só corre quando o lanças à mão.
@@ -46,4 +50,4 @@ O fluxo `.github/workflows/publicar.yml` serve apenas para publicar no GitHub Pa
 python3 -m http.server
 ```
 
-Abre `http://localhost:8000`. Para gerar a lista de fotos localmente, corre `node scripts/gerar-fotos.js` (cria `fotos/fotos.json`).
+Abre `http://localhost:8000`. Para gerar a lista de fotos localmente, corre `node scripts/gerar-fotos.js` (cria o `fotos.json` de cada tema).

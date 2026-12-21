@@ -22,8 +22,16 @@
 window.REVEAL2ME = {
 
   // Repositório no GitHub (dono/nome). Usado como plano B para descobrir as fotos
-  // se a lista fotos/fotos.json não tiver sido gerada. Só funciona com repositório público.
+  // se a lista fotos.json de um tema não tiver sido gerada. Só funciona com repositório público.
   repositorioGitHub: "arbmbrbm/reveal2me",
+
+  // Temas que o jogador escolhe antes dos níveis. Cada tema tem a sua pasta de fotos.
+  // Para acrescentar um tema, copia uma linha e muda o id, o nome e a pasta.
+  // Um tema sem fotos aparece como "Em breve".
+  temas: [
+    { id: "homens",   nome: "Homens",   pasta: "fotos/homens" },
+    { id: "mulheres", nome: "Mulheres", pasta: "fotos/mulheres" },
+  ],
 
   // Email de contacto mostrado no ecrã inicial (deixa "" para esconder a caixa de contacto)
   emailContacto: "geral@reveal2me.online",
