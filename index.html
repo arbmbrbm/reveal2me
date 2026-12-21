@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reveal2Me</title>
+<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa para revelar uma foto escondida, ao estilo de Qix e Xonix. Cada nível revela uma foto e fica guardada numa galeria. Visual pop em amarelo-limão, azul elétrico e coral, com contornos pretos ao estilo de autocolantes; um coração é o cursor e estrelas e bonecos cor-de-rosa são os inimigos.">
+<meta name="theme-color" content="#ffe94a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffe94a;--ink:#141414;--mute:#4a4320;--pink:#ff5a36;--blue:#2e5bff;--rose:#ff7ac6;--card:#fff;--line:3px solid #141414}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg) radial-gradient(#14141418 1.5px,transparent 1.6px) 0 0/22px 22px;color:var(--ink);font:500 16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none}
+h1,h2{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.5px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.btn{min-height:50px;padding:0 24px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;font-size:17px;border:var(--line);box-shadow:4px 4px 0 #141414;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #141414}
+.btn.ghost{background:#fff;color:var(--ink)}
+.btn:focus-visible,.tile:focus-visible,.icon:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#home{max-width:560px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 16px 40px}
+#home header{text-align:center;padding:12px 0 20px}
+#home h1{font-size:clamp(48px,15vw,68px);color:#fff;-webkit-text-stroke:2.5px #141414;paint-order:stroke fill;text-shadow:4px 4px 0 #141414;transform:rotate(-3deg)}
+#home h1 b{color:var(--pink);font-weight:400}
+#home .sub{color:var(--mute);margin:8px 0 18px}
+#count{font-weight:800;display:table;margin-inline:auto;background:#fff;border:var(--line);border-radius:999px;padding:4px 14px;margin-top:18px}
+#count:empty{display:none}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.tile{position:relative;aspect-ratio:1/1.1;border-radius:16px;overflow:hidden;background:#fff;border:var(--line);box-shadow:4px 4px 0 #141414;display:grid;place-items:center;color:var(--ink);font-weight:800;padding:0}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile svg{width:26px;height:26px;opacity:.35}
+.tile .n{position:absolute;left:6px;bottom:6px;font-size:13px;background:#fff;border:2px solid #141414;border-radius:8px;padding:0 6px;line-height:20px}
+.tile.next{background:var(--pink);color:#fff;animation:pulse 1.6s ease-in-out infinite}
+.tile.next span{font-family:"Lilita One",sans-serif;font-size:22px;-webkit-text-stroke:1.5px #141414;paint-order:stroke fill}
+.tile.locked.shake{animation:shake .35s}
+@keyframes pulse{50%{transform:scale(1.05) rotate(-2deg)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#empty{color:var(--mute);text-align:center;margin-top:30px}
+#reset{display:block;margin:34px auto 0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
+#home .sub{font-size:17px}
+</style>
+<main id="home">
+  <header>
+    <h1>Reveal<b>2</b>Me</h1>
+    <p class="sub">Corta a capa, descobre quem está por baixo. Uma foto por nível.</p>
+    <button class="btn" id="play">Jogar</button>
+    <p id="count"></p>
+  </header>
+  <div id="grid"></div>
+  <p id="empty" hidden>Ainda não há fotos na pasta <b>fotos/</b>.</p>
+  <button id="reset">Recomeçar do zero</button>
+</main>
+
+<style>
+#game{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg) radial-gradient(#14141418 1.5px,transparent 1.6px) 0 0/22px 22px;touch-action:none;user-select:none;-webkit-user-select:none;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#hud{display:flex;align-items:center;gap:10px;padding:10px 12px;position:relative;z-index:6}
+.icon{width:44px;height:44px;border-radius:12px;background:#fff;border:var(--line);box-shadow:3px 3px 0 #141414;display:grid;place-items:center;font-size:26px;font-weight:800;line-height:1;flex:none}
+#lvl{font-family:"Lilita One",sans-serif;font-size:21px;white-space:nowrap}
+#lives{display:flex;gap:3px;margin-left:auto}
+#lives svg{width:24px;height:24px}
+#bar{margin:0 12px;height:18px;border-radius:10px;background:#fff;border:var(--line);position:relative;overflow:hidden}
+#fill{position:absolute;inset:0 auto 0 0;width:0;background:repeating-linear-gradient(-45deg,var(--pink) 0 10px,#ff7a5c 10px 20px);border-right:3px solid #141414;transition:width .25s}
+#pct{display:flex;justify-content:space-between;padding:6px 14px 0;font-size:14px;color:var(--mute)}
+#pct b{color:var(--ink)}
+#stage{flex:1;display:grid;place-items:center;padding:10px;position:relative}
+#cv{border-radius:10px;border:var(--line);box-shadow:6px 6px 0 #141414;background:#141414}
+#hint{text-align:center;color:var(--mute);font-size:14px;padding:0 16px 14px;min-height:30px}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:#ffe94ad9;z-index:5}
+.ov.low{align-items:flex-end;background:none;padding-bottom:28px}
+.box{background:var(--card);border:var(--line);border-radius:22px;padding:24px 22px;max-width:380px;width:100%;text-align:center;box-shadow:7px 7px 0 #141414}
+.box h2{font-size:40px;margin-bottom:8px;color:var(--pink);-webkit-text-stroke:2px #141414;paint-order:stroke fill;transform:rotate(-2deg)}
+.box p{margin:6px 0 16px;color:var(--mute)}
+.box .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.how{text-align:left;font-size:15px;color:var(--ink);margin:0 0 18px;padding:0;list-style:none}
+.how li{padding:5px 0 5px 28px;position:relative}
+.how li::before{content:"";position:absolute;left:3px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--pink);border:2px solid #141414}
+.how li:nth-child(2)::before{background:var(--blue)}
+.how li:nth-child(3)::before{background:var(--rose)}
+</style>
+<section id="game" hidden>
+  <div id="hud">
+    <button class="icon" id="back" aria-label="Voltar ao menu">‹</button>
+    <span id="lvl"></span>
+    <span id="lives"></span>
+  </div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="pct"><span>Revelado <b id="pv">0%</b></span><span>Objetivo <b id="pt">75%</b></span></div>
+  <div id="stage"><canvas id="cv"></canvas></div>
+  <div id="hint">Desliza o dedo para mudar de direção. Toca para parar.</div>
+
+  <div class="ov" id="ovStart" hidden><div class="box">
+    <h2 id="sTitle">Nível 1</h2>
+    <p id="sGoal"></p>
+    <ul class="how" id="sHow">
+      <li>Desliza para mover o coração. Ao sair da zona já revelada, deixas um rasto.</li>
+      <li>Volta à zona revelada para fechar o corte. A parte sem estrelas fica revelada.</li>
+      <li id="sLand">Cuidado com os bonecos cor-de-rosa: andam pela zona já revelada.</li>
+    </ul>
+    <button class="btn" id="go">Começar</button>
+  </div></div>
+
+  <div class="ov low" id="ovWin" hidden><div class="box">
+    <h2 id="wTitle">Revelada!</h2>
+    <p id="wText"></p>
+    <div class="row"><button class="btn ghost" id="wMenu">Galeria</button><button class="btn" id="wNext">Próximo nível</button></div>
+  </div></div>
+
+  <div class="ov" id="ovLose" hidden><div class="box">
+    <h2>Quase!</h2>
+    <p id="lText">Ficaste sem vidas.</p>
+    <div class="row"><button class="btn ghost" id="lMenu">Menu</button><button class="btn" id="lRetry">Tentar outra vez</button></div>
+  </div></div>
+
+  <div class="ov" id="ovPause" hidden><div class="box">
+    <h2>Pausa</h2>
+    <p>O jogo espera por ti.</p>
+    <button class="btn" id="resume">Continuar</button>
+  </div></div>
+</section>
+
+<style>
+#viewer{position:fixed;inset:0;background:#141414;color:#fff;display:flex;flex-direction:column;z-index:10;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#viewer .top{display:flex;align-items:center;gap:10px;padding:10px 12px}
+#vNum{font-family:"Lilita One",sans-serif;font-size:22px;margin-right:auto}
+#viewer .icon{color:var(--ink)}
+#vImg{flex:1;min-height:0;width:100%;object-fit:contain;padding:8px}
+#viewer .row{display:flex;gap:10px;justify-content:center;padding:12px 16px 20px;flex-wrap:wrap}
+</style>
+<section id="viewer" hidden>
+  <div class="top"><span id="vNum"></span><button class="icon" id="vClose" aria-label="Fechar">×</button></div>
+  <img id="vImg" alt="Foto revelada">
+  <div class="row">
+    <button class="icon" id="vPrev" aria-label="Anterior">‹</button>
+    <button class="btn ghost" id="vReplay">Jogar de novo</button>
+    <button class="icon" id="vNext" aria-label="Seguinte">›</button>
+  </div>
+</section>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const KEY = 'reveal2me.v1';
+const IMG = /\.(jpe?g|png|webp|gif)$/i;
+const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'});
+const HEART = c => `<svg viewBox="0 0 24 24"><path fill="${c}" stroke="#141414" stroke-width="2.2" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.3 5.4 3.2 1.7-1.9 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
+const LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
+
+let photos = [];            // nomes dos ficheiros, por ordem
+const revealed = new Set(); // nomes das fotos já reveladas
+const src = n => 'fotos/' + encodeURIComponent(n);
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({revealed: [...revealed]})); } catch (e) {}
+}
+function loadSaved(d) {
+  try { (JSON.parse(localStorage.getItem(KEY) || '{}').revealed || []).forEach(n => revealed.add(n)); } catch (e) {}
+  (d && d.revealed || []).forEach(n => revealed.add(n));
+}
+
+async function listPhotos() {
+  try {
+    const r = await fetch('fotos/fotos.json', {cache: 'no-store'});
+    if (r.ok) {
+      const j = await r.json();
+      const a = (Array.isArray(j) ? j : j.fotos || []).map(x => typeof x === 'string' ? x : x.file).filter(n => n && IMG.test(n));
+      if (a.length) return a.sort(natural);
+    }
+  } catch (e) {}
+  // Sem lista: no GitHub Pages, pergunta ao GitHub que fotos existem na pasta
+  const h = location.hostname;
+  if (h.endsWith('.github.io')) {
+    const owner = h.split('.')[0];
+    const seg = location.pathname.split('/').filter(Boolean)[0];
+    const repo = seg && !seg.includes('.') ? seg : h;
+    try {
+      const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/fotos`);
+      if (r.ok) return (await r.json()).filter(f => f.type === 'file' && IMG.test(f.name)).map(f => f.name).sort(natural);
+    } catch (e) {}
+  }
+  return [];
+}
+
+const nextIndex = () => photos.findIndex(n => !revealed.has(n));
+const playable = i => revealed.has(photos[i]) || i === nextIndex();
+
+/* ---------- Menu ---------- */
+function renderHome() {
+  const done = photos.filter(n => revealed.has(n)).length, nx = nextIndex();
+  $('#count').textContent = photos.length ? `${done} de ${photos.length} fotos reveladas` : '';
+  $('#empty').hidden = photos.length > 0;
+  $('#play').hidden = !photos.length;
+  $('#play').textContent = nx < 0 ? 'Ver galeria' : done ? `Continuar · nível ${nx + 1}` : 'Jogar';
+  $('#grid').innerHTML = photos.map((n, i) => {
+    if (revealed.has(n)) return `<button class="tile" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src(n)}" alt="" loading="lazy"><span class="n">${i + 1}</span></button>`;
+    if (i === nx) return `<button class="tile next" data-i="${i}"><span>Nível ${i + 1}</span></button>`;
+    return `<button class="tile locked" data-i="${i}" aria-label="Nível ${i + 1} bloqueado">${LOCK}<span class="n">${i + 1}</span></button>`;
+  }).join('');
+}
+$('#grid').addEventListener('click', e => {
+  const t = e.target.closest('.tile'); if (!t) return;
+  const i = +t.dataset.i;
+  if (revealed.has(photos[i])) openViewer(i);
+  else if (playable(i)) startLevel(i);
+  else { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
+});
+$('#play').addEventListener('click', () => {
+  const nx = nextIndex();
+  if (nx < 0) openViewer(0); else startLevel(nx);
+});
+let resetArmed = false;
+$('#reset').addEventListener('click', () => {
+  if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Toca outra vez para apagar o progresso'; setTimeout(() => { resetArmed = false; $('#reset').textContent = 'Recomeçar do zero'; }, 3000); return; }
+  revealed.clear(); save(); resetArmed = false; $('#reset').textContent = 'Recomeçar do zero'; renderHome();
+});
+
+/* ---------- Galeria ---------- */
+let vi = 0;
+const shown = () => photos.map((n, i) => i).filter(i => revealed.has(photos[i]));
+function openViewer(i) {
+  vi = i; $('#viewer').hidden = false; showV();
+}
+function showV() {
+  const list = shown(), k = list.indexOf(vi);
+  $('#vImg').src = src(photos[vi]);
+  $('#vNum').textContent = `Foto ${vi + 1} de ${photos.length}`;
+  $('#vPrev').style.visibility = k > 0 ? '' : 'hidden';
+  $('#vNext').style.visibility = k < list.length - 1 ? '' : 'hidden';
+}
+function stepV(d) { const l = shown(), k = l.indexOf(vi) + d; if (k >= 0 && k < l.length) { vi = l[k]; showV(); } }
+$('#vPrev').onclick = () => stepV(-1);
+$('#vNext').onclick = () => stepV(1);
+$('#vClose').onclick = () => { $('#viewer').hidden = true; };
+$('#vReplay').onclick = () => { $('#viewer').hidden = true; startLevel(vi); };
+
+/* ---------- Jogo ---------- */
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const pat = document.createElement('canvas'), cover = document.createElement('canvas');
+let G = null; // estado do nível
+
+function config(i, n) {
+  const t = n > 1 ? i / (n - 1) : 0; // 0 no primeiro nível, 1 no último
+  return {
+    balls: 1 + Math.round(t * 3),
+    ballSpeed: 8 + t * 6,
+    land: (t >= 0.5 ? 1 : 0) + (t >= 0.9 ? 1 : 0),
+    target: 70 + Math.round(t * 10),
+    speed: 14,
+  };
+}
+
+function loadImg(s) {
+  return new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = s; });
+}
+
+async function startLevel(i) {
+  $('#home').hidden = true; $('#viewer').hidden = true; $('#game').hidden = false;
+  hideOv(); $('#hint').textContent = 'A carregar a foto…';
+  let img;
+  try { await document.fonts.load('40px "Lilita One"'); } catch (e) {}
+  try { img = await loadImg(src(photos[i])); } catch (e) { $('#hint').textContent = 'Não foi possível carregar esta foto.'; return; }
+  const c = config(i, photos.length);
+  const long = 70, ar = img.naturalWidth / img.naturalHeight;
+  const cols = ar >= 1 ? long : Math.max(30, Math.round(long * ar));
+  const rows = ar >= 1 ? Math.max(30, Math.round(long / ar)) : long;
+  const grid = new Uint8Array(cols * rows); // 0 capa, 1 revelado, 2 rasto
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
+    if (x < 2 || y < 2 || x >= cols - 2 || y >= rows - 2) grid[y * cols + x] = 1;
+  let base = 0; for (const v of grid) base += v;
+  G = {i, img, c, cols, rows, grid, base, lives: 3, state: 'ready', trail: [], pct: 0, inv: 0, fade: 1, flash: 0,
+    p: {x: cols >> 1, y: 0, dx: 0, dy: 0, nx: null, drawing: false, sx: 0, sy: 0, acc: 0},
+    balls: [], land: []};
+  for (let k = 0; k < c.balls; k++) {
+    let x, y;
+    do { x = 4 + Math.random() * (cols - 8); y = 4 + Math.random() * (rows - 8); } while (Math.hypot(x - cols / 2, y) < 14);
+    const a = Math.PI / 4 + (Math.random() * 4 | 0) * Math.PI / 2;
+    G.balls.push({x, y, vx: Math.cos(a) * c.ballSpeed, vy: Math.sin(a) * c.ballSpeed, rot: Math.random() * 6});
+  }
+  for (let k = 0; k < c.land; k++)
+    G.land.push({x: k ? 1 : cols - 1, y: rows - 1, vx: (k ? 1 : -1) * c.ballSpeed * 0.55, vy: -c.ballSpeed * 0.55, rot: 0});
+  $('#lvl').textContent = `Nível ${i + 1} de ${photos.length}`;
+  $('#pt').textContent = c.target + '%';
+  $('#hint').textContent = 'Desliza o dedo para mudar de direção. Toca para parar.';
+  updHud();
+  resize();
+  $('#sTitle').textContent = `Nível ${i + 1}`;
+  $('#sGoal').textContent = `Revela ${c.target}% da foto para a desbloquear.` + (c.balls > 1 ? ` Há ${c.balls} estrelas a fugir de ti.` : '');
+  $('#sLand').hidden = !c.land;
+  showOv('#ovStart');
+}
+
+function resize() {
+  if (!G) return;
+  const st = $('#stage'), aw = st.clientWidth - 20, ah = st.clientHeight - 20;
+  const ar = G.cols / G.rows;
+  let w = aw, h = aw / ar; if (h > ah) { h = ah; w = ah * ar; }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  cv.width = pat.width = cover.width = Math.round(w * dpr);
+  cv.height = pat.height = cover.height = Math.round(h * dpr);
+  drawPattern(); rebuildCover(); draw();
+}
+
+function heart(c, x, y, s) {
+  const h = s / 2; c.beginPath(); c.moveTo(x, y + h * 0.9);
+  c.bezierCurveTo(x - h * 1.3, y + h * 0.05, x - h * 0.9, y - h * 1.05, x, y - h * 0.4);
+  c.bezierCurveTo(x + h * 0.9, y - h * 1.05, x + h * 1.3, y + h * 0.05, x, y + h * 0.9);
+  c.closePath();
+}
+
+function drawPattern() {
+  const c = pat.getContext('2d'), W = pat.width, H = pat.height;
+  c.fillStyle = '#2e5bff'; c.fillRect(0, 0, W, H);
+  const s = W / 10;
+  for (let y = 0, r = 0; y * s * 0.87 < H + s; y++, r++) for (let x = -1; x * s < W + s; x++) {
+    c.fillStyle = (x + y) % 3 ? '#ffffff2a' : '#ffe94a66';
+    c.beginPath(); c.arc(x * s + (r % 2) * s / 2, y * s * 0.87, s * 0.16, 0, 7); c.fill();
+  }
+  c.font = `${Math.round(H * 0.5)}px "Lilita One", Impact, sans-serif`;
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.save(); c.translate(W / 2, H / 2); c.rotate(-0.12);
+  c.lineJoin = 'round'; c.lineWidth = H * 0.02; c.strokeStyle = '#141414'; c.fillStyle = '#ffe94a';
+  c.fillStyle = '#141414'; c.fillText('?', H * 0.025, H * 0.025);
+  c.fillStyle = '#ffe94a'; c.strokeText('?', 0, 0); c.fillText('?', 0, 0);
+  c.restore();
+}
+
+function rebuildCover() {
+  const c = cover.getContext('2d'), {cols, rows, grid} = G, cw = cover.width / cols, ch = cover.height / rows;
+  c.globalCompositeOperation = 'copy'; c.drawImage(pat, 0, 0); c.globalCompositeOperation = 'source-over';
+  for (let y = 0; y < rows; y++) {
+    const y0 = Math.floor(y * ch), y1 = Math.floor((y + 1) * ch);
+    for (let x = 0; x < cols;) {
+      if (grid[y * cols + x] !== 1) { x++; continue; }
+      let e = x; while (e < cols && grid[y * cols + e] === 1) e++;
+      const x0 = Math.floor(x * cw); c.clearRect(x0, y0, Math.floor(e * cw) - x0, y1 - y0);
+      x = e;
+    }
+  }
+}
+
+const cell = (x, y) => (x < 0 || y < 0 || x >= G.cols || y >= G.rows) ? 3 : G.grid[y * G.cols + x]; // 3 = fora do campo
+
+function stepPlayer() {
+  const p = G.p;
+  if (p.nx) {
+    const [dx, dy] = p.nx; p.nx = null;
+    if (!(p.drawing && dx === -p.dx && dy === -p.dy)) { p.dx = dx; p.dy = dy; }
+  }
+  if (!p.dx && !p.dy) return;
+  const x = p.x + p.dx, y = p.y + p.dy;
+  if (x < 0 || y < 0 || x >= G.cols || y >= G.rows) { p.dx = p.dy = 0; return; }
+  const k = y * G.cols + x, v = G.grid[k];
+  if (v === 2) { die(); return; }
+  if (v === 0) {
+    if (!p.drawing) { p.drawing = true; p.sx = p.x; p.sy = p.y; }
+    G.grid[k] = 2; G.trail.push(k);
+  }
+  p.x = x; p.y = y;
+  if (v === 1 && p.drawing) { p.drawing = false; p.dx = p.dy = 0; capture(); }
+}
+
+function capture() {
+  const {grid, cols, rows} = G;
+  for (const k of G.trail) grid[k] = 1;
+  G.trail = [];
+  const seen = new Uint8Array(cols * rows), st = [];
+  for (const b of G.balls) {
+    const k = Math.floor(b.y) * cols + Math.floor(b.x);
+    if (grid[k] === 0 && !seen[k]) { seen[k] = 1; st.push(k); }
+  }
+  while (st.length) {
+    const k = st.pop(), x = k % cols;
+    for (const n of [k - cols, k + cols, x > 0 ? k - 1 : -1, x < cols - 1 ? k + 1 : -1])
+      if (n >= 0 && n < grid.length && !seen[n] && grid[n] === 0) { seen[n] = 1; st.push(n); }
+  }
+  let land = 0;
+  for (let k = 0; k < grid.length; k++) { if (grid[k] === 0 && !seen[k]) grid[k] = 1; land += grid[k] === 1; }
+  G.pct = Math.floor((land - G.base) / (grid.length - G.base) * 100);
+  rebuildCover(); updHud();
+  if (G.pct >= G.c.target) win();
+}
+
+function die() {
+  if (G.inv > 0 || G.state !== 'play') return;
+  const p = G.p;
+  for (const k of G.trail) G.grid[k] = 0;
+  G.trail = [];
+  if (p.drawing) { p.x = p.sx; p.y = p.sy; }
+  p.drawing = false; p.dx = p.dy = 0; p.nx = null; p.acc = 0;
+  G.lives--; G.inv = 1.6; G.flash = 1;
+  try { navigator.vibrate && navigator.vibrate(120); } catch (e) {}
+  updHud();
+  if (G.lives <= 0) {
+    G.state = 'lost';
+    $('#lText').textContent = `Chegaste a ${G.pct}% — precisavas de ${G.c.target}%.`;
+    showOv('#ovLose');
+  }
+}
+
+function moveBall(b, dt, wall) {
+  const r = 0.45, sx = Math.sign(b.vx), sy = Math.sign(b.vy);
+  const nx = b.x + b.vx * dt;
+  if (wall(cell(Math.floor(nx + sx * r), Math.floor(b.y)))) b.vx = -b.vx; else b.x = nx;
+  const ny = b.y + b.vy * dt;
+  if (wall(cell(Math.floor(b.x), Math.floor(ny + sy * r)))) b.vy = -b.vy; else b.y = ny;
+  if (wall(cell(Math.floor(b.x + Math.sign(b.vx) * r), Math.floor(b.y + Math.sign(b.vy) * r)))) { if (Math.random() < 0.5) b.vx = -b.vx; else b.vy = -b.vy; }
+}
+
+function update(dt) {
+  const p = G.p;
+  G.inv = Math.max(0, G.inv - dt); G.flash = Math.max(0, G.flash - dt * 2);
+  p.acc += dt * G.c.speed;
+  while (p.acc >= 1 && G.state === 'play') { p.acc -= 1; stepPlayer(); }
+  if (G.state !== 'play') return;
+  const px = p.x + 0.5, py = p.y + 0.5;
+  for (const b of G.balls) {
+    const n = Math.ceil(Math.hypot(b.vx, b.vy) * dt / 0.2);
+    for (let s = 0; s < n; s++) {
+      moveBall(b, dt / n, v => v === 1 || v === 3);
+      const under = cell(Math.floor(b.x), Math.floor(b.y));
+      const ahead = cell(Math.floor(b.x + Math.sign(b.vx) * 0.45), Math.floor(b.y + Math.sign(b.vy) * 0.45));
+      if (under === 2 || ahead === 2 || (p.drawing && Math.hypot(b.x - px, b.y - py) < 0.9)) { die(); return; }
+    }
+    b.rot += dt * 4;
+  }
+  for (const e of G.land) {
+    const n = Math.ceil(Math.hypot(e.vx, e.vy) * dt / 0.2);
+    for (let s = 0; s < n; s++) {
+      moveBall(e, dt / n, v => v !== 1);
+      if (Math.hypot(e.x - px, e.y - py) < 0.95) { die(); return; }
+    }
+    e.rot += dt * 3;
+  }
+}
+
+function draw() {
+  if (!G) return;
+  const W = cv.width, H = cv.height, cw = W / G.cols, ch = H / G.rows, im = G.img;
+  // foto ajustada ao campo (corte central)
+  const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), iw = im.naturalWidth * s, ih = im.naturalHeight * s;
+  ctx.drawImage(im, (W - iw) / 2, (H - ih) / 2, iw, ih);
+  if (G.fade > 0) { ctx.globalAlpha = G.fade; ctx.drawImage(cover, 0, 0); ctx.globalAlpha = 1; }
+  if (G.state === 'won') return;
+  // rasto
+  ctx.fillStyle = '#ff5a36';
+  for (const k of G.trail) { const x = k % G.cols, y = (k / G.cols) | 0; ctx.fillRect(x * cw, y * ch, cw + 0.5, ch + 0.5); }
+  // estrelas
+  for (const b of G.balls) {
+    const x = b.x * cw, y = b.y * ch, r = cw * 1.7;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(b.rot * 0.5);
+    ctx.beginPath();
+    for (let j = 0; j < 10; j++) { const a = j * Math.PI / 5 - Math.PI / 2, rr = j % 2 ? r * 0.48 : r; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+    ctx.closePath(); ctx.fillStyle = '#ffe94a'; ctx.fill();
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, cw * 0.4); ctx.strokeStyle = '#141414'; ctx.stroke();
+    ctx.restore();
+  }
+  // bonecos que andam pela zona revelada
+  for (const e of G.land) {
+    const x = e.x * cw, y = e.y * ch + Math.sin(e.rot * 3) * cw * 0.2, r = cw * 1.7;
+    ctx.save(); ctx.translate(x, y);
+    ctx.beginPath(); ctx.arc(0, 0, r, Math.PI, 0);
+    for (let j = 0; j <= 4; j++) ctx.lineTo(r - j * r / 2, r * (j % 2 ? 0.55 : 0.9));
+    ctx.closePath(); ctx.fillStyle = '#ff7ac6'; ctx.fill();
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, cw * 0.4); ctx.strokeStyle = '#141414'; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-r * 0.38, -r * 0.15, r * 0.3, 0, 7); ctx.arc(r * 0.38, -r * 0.15, r * 0.3, 0, 7); ctx.fill();
+    const lx = Math.sign(e.vx) * r * 0.1;
+    ctx.fillStyle = '#141414'; ctx.beginPath(); ctx.arc(-r * 0.38 + lx, -r * 0.12, r * 0.14, 0, 7); ctx.arc(r * 0.38 + lx, -r * 0.12, r * 0.14, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  // coração
+  const p = G.p;
+  if (!(G.inv > 0 && Math.floor(G.inv * 10) % 2)) {
+    const x = (p.x + 0.5) * cw, y = (p.y + 0.5) * ch, sz = cw * 3.4;
+    heart(ctx, x, y, sz);
+    ctx.fillStyle = '#ff5a36'; ctx.fill();
+    ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, cw * 0.45); ctx.strokeStyle = '#141414'; ctx.stroke();
+    ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(x - sz * 0.17, y - sz * 0.12, sz * 0.08, 0, 7); ctx.fill();
+  }
+  if (G.flash > 0) { ctx.fillStyle = `rgba(255,90,54,${G.flash * 0.45})`; ctx.fillRect(0, 0, W, H); }
+}
+
+function updHud() {
+  $('#lives').innerHTML = [0, 1, 2].map(k => HEART(k < G.lives ? '#ff5a36' : '#fff')).join('');
+  $('#pv').textContent = G.pct + '%';
+  $('#fill').style.width = Math.min(100, G.pct / G.c.target * 100) + '%';
+}
+
+function win() {
+  G.state = 'won'; G.p.drawing = false;
+  const name = photos[G.i]; revealed.add(name); save();
+  const nx = nextIndex();
+  $('#wTitle').textContent = nx < 0 ? 'Todas reveladas!' : 'Revelada!';
+  $('#wText').textContent = nx < 0 ? `Desbloqueaste as ${photos.length} fotos. Estão todas na galeria.` : `Foto ${G.i + 1} de ${photos.length} desbloqueada.`;
+  $('#wNext').hidden = nx < 0;
+  setTimeout(() => G && G.state === 'won' && showOv('#ovWin'), 1300);
+}
+
+let last = 0;
+function loop(t) {
+  const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+  if (G) {
+    if (G.state === 'play') update(dt);
+    if (G.state === 'won' && G.fade > 0) G.fade = Math.max(0, G.fade - dt / 1.1);
+    if (!$('#game').hidden) draw();
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- Sobreposições ---------- */
+function hideOv() { document.querySelectorAll('.ov').forEach(o => o.hidden = true); }
+function showOv(id) { hideOv(); $(id).hidden = false; const b = $(id).querySelector('.btn:not([hidden]):last-of-type') || $(id).querySelector('.btn'); b && b.focus({preventScroll: true}); }
+function toMenu() { G = null; hideOv(); $('#game').hidden = true; $('#home').hidden = false; renderHome(); }
+$('#go').onclick = () => { hideOv(); G.state = 'play'; };
+$('#resume').onclick = () => { hideOv(); if (G) G.state = 'play'; };
+$('#back').onclick = toMenu;
+$('#wMenu').onclick = toMenu;
+$('#lMenu').onclick = toMenu;
+$('#lRetry').onclick = () => startLevel(G.i);
+$('#wNext').onclick = () => { const nx = nextIndex(); nx < 0 ? toMenu() : startLevel(nx); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.state === 'play') { G.state = 'pause'; showOv('#ovPause'); } });
+addEventListener('resize', () => { if (G && !$('#game').hidden) resize(); });
+
+/* ---------- Controlos ---------- */
+function steer(dx, dy) { if (G && G.state === 'play') G.p.nx = [dx, dy]; }
+let tp = null;
+$('#game').addEventListener('pointerdown', e => {
+  if (e.target.closest('button,.box')) return;
+  tp = {x: e.clientX, y: e.clientY, t: performance.now(), moved: false};
+});
+$('#game').addEventListener('pointermove', e => {
+  if (!tp) return;
+  const dx = e.clientX - tp.x, dy = e.clientY - tp.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+  if (Math.abs(dx) > Math.abs(dy)) steer(Math.sign(dx), 0); else steer(0, Math.sign(dy));
+  tp.x = e.clientX; tp.y = e.clientY; tp.moved = true;
+});
+const endTouch = () => {
+  if (tp && !tp.moved && performance.now() - tp.t < 300 && G && G.state === 'play' && !G.p.drawing) { G.p.dx = G.p.dy = 0; G.p.nx = null; }
+  tp = null;
+};
+$('#game').addEventListener('pointerup', endTouch);
+$('#game').addEventListener('pointercancel', () => { tp = null; });
+addEventListener('keydown', e => {
+  if (!$('#viewer').hidden) {
+    if (e.key === 'ArrowLeft') stepV(-1); else if (e.key === 'ArrowRight') stepV(1); else if (e.key === 'Escape') $('#viewer').hidden = true;
+    return;
+  }
+  if (!G || $('#game').hidden) return;
+  const m = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0]}[e.key];
+  if (m && G.state === 'play') { e.preventDefault(); steer(...m); }
+  else if (e.key === ' ' && G.state === 'play' && !G.p.drawing) { e.preventDefault(); G.p.dx = G.p.dy = 0; }
+  else if (e.key === 'Escape' && G.state === 'play') { G.state = 'pause'; showOv('#ovPause'); }
+});
+
+/* ---------- Arranque ---------- */
+async function boot(d) {
+  loadSaved(d);
+  photos = await listPhotos();
+  renderHome();
+}
+const hot = window.claude && window.claude.hot;
+if (hot) hot.snapshot(() => ({revealed: [...revealed]}));
+if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+window.__r2m = {get G() { return G; }, startLevel, revealed, get photos() { return photos; }};
+}
+</script>
+</body>
+</html>
