@@ -31,10 +31,12 @@ window.REVEAL2ME = {
   // Para acrescentar um tema, copia uma linha e muda o id, o nome (português e inglês) e a pasta.
   // Um tema sem fotos aparece como "Em breve".
   // maiores18: true -> mostra o aviso de conteúdo explícito e pede o ano de nascimento antes de entrar.
+  // esconderSemFotos: true -> o tema só aparece se a pasta existir e tiver fotos
+  //   (.jpg, .jpeg, .png, .webp, .gif); sem fotos não aparece nem como "Em breve".
   temas: [
     { id: "homens",   nome: { pt: "Homens",   en: "Men" },   pasta: "fotos/homens" },
     { id: "mulheres", nome: { pt: "Mulheres", en: "Women" }, pasta: "fotos/mulheres" },
-    { id: "mais18",   nome: { pt: "+18",      en: "18+" },   pasta: "fotos/mais18", maiores18: true },
+    { id: "mais18",   nome: { pt: "+18",      en: "18+" },   pasta: "fotos/mais18", maiores18: true, esconderSemFotos: true },
   ],
 
   // Email de contacto mostrado no ecrã inicial (deixa "" para esconder a caixa de contacto)

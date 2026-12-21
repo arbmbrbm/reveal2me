@@ -474,7 +474,7 @@ $('#chars').hidden = !CFG.deixarEscolherNoJogo;
 
 // Temas: cada um tem a sua pasta de fotos, os seus níveis e o seu progresso
 const TEMAS = (Array.isArray(CFG.temas) && CFG.temas.length ? CFG.temas : [{id: 'homens', nome: 'Homens', pasta: 'fotos/homens'}, {id: 'mulheres', nome: 'Mulheres', pasta: 'fotos/mulheres'}])
-  .map((t, k) => ({id: String(t.id || 'tema' + k).replace(/[^\w-]/g, ''), nome: t.nome || t.id || 'Tema', adult: !!t.maiores18, pasta: String(t.pasta || 'fotos').replace(/^\/+|\/+$/g, '').replace(/\.\.+/g, '')}))
+  .map((t, k) => ({id: String(t.id || 'tema' + k).replace(/[^\w-]/g, ''), nome: t.nome || t.id || 'Tema', adult: !!t.maiores18, hideEmpty: !!t.esconderSemFotos, pasta: String(t.pasta || 'fotos').replace(/^\/+|\/+$/g, '').replace(/\.\.+/g, '')}))
   .filter((t, k, a) => t.id && a.findIndex(x => x.id === t.id) === k);
 const byTheme = {};          // fotos de cada tema
 let T = TEMAS[0];            // tema escolhido
@@ -558,13 +558,16 @@ $('#reset').addEventListener('click', () => {
 const tr = t;
 function renderThemes() {
   $('#themes').hidden = false; $('#levels').hidden = true;
+  // Temas com esconderSemFotos: true só aparecem se a pasta tiver fotos (ficheiros de outro tipo não contam)
   $('#tlist').innerHTML = TEMAS.map((t, k) => {
-    const l = byTheme[t.id] || [], done = l.filter(n => revealed.has(rk(n, t)));
+    const l = byTheme[t.id] || [];
+    if (t.hideEmpty && !l.length) return '';
+    const done = l.filter(n => revealed.has(rk(n, t)));
     const bg = done.length && !t.adult ? ` style="background-image:url('${encodeURI(t.pasta)}/${encodeURIComponent(done[done.length - 1]).replace(/'/g, '%27')}')"` : '';
     const info = l.length ? tr('tCount', done.length, l.length) : tr('soon');
     return `<button class="theme${l.length ? '' : ' soon'}${t.adult ? ' x18' : ''}" data-k="${k}"${bg}${l.length ? '' : ' aria-disabled="true"'}>${t.adult && !/18/.test(tx(t.nome)) ? '<span class="adult">+18</span>' : ''}<b></b><small>${info}</small></button>`;
   }).join('');
-  document.querySelectorAll('#tlist .theme b').forEach((b, k) => { b.textContent = tx(TEMAS[k].nome); });
+  document.querySelectorAll('#tlist .theme').forEach(el => { el.querySelector('b').textContent = tx(TEMAS[+el.dataset.k].nome); });
 }
 function openTheme(t) {
   T = t; photos = byTheme[t.id] || [];
