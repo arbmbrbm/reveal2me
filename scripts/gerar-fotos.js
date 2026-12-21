@@ -17,14 +17,15 @@ let temas = (ctx.window.REVEAL2ME || {}).temas;
 if (!Array.isArray(temas) || !temas.length) temas = [{nome: 'Homens', pasta: 'fotos/homens'}, {nome: 'Mulheres', pasta: 'fotos/mulheres'}];
 
 for (const t of temas) {
+  const nome = t.nome && typeof t.nome === 'object' ? (t.nome.pt || Object.values(t.nome)[0]) : t.nome;
   const rel = String(t.pasta || 'fotos').replace(/^\/+|\/+$/g, '').replace(/\.\.+/g, '');
   const pasta = path.join(raiz, rel);
-  if (!fs.existsSync(pasta)) { console.log(`${t.nome || rel}: pasta ${rel}/ não existe (0 fotos)`); continue; }
+  if (!fs.existsSync(pasta)) { console.log(`${nome || rel}: pasta ${rel}/ não existe (0 fotos)`); continue; }
   const fotos = fs.readdirSync(pasta)
     .filter(f => ext.test(f) && fs.statSync(path.join(pasta, f)).isFile())
     .sort((a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'}));
   fs.writeFileSync(path.join(pasta, 'fotos.json'), JSON.stringify(fotos, null, 1));
-  console.log(`${t.nome || rel}: ${fotos.length} fotos em ${rel}/`);
+  console.log(`${nome || rel}: ${fotos.length} fotos em ${rel}/`);
 }
 
 // Copia tudo o que é do site para public/ (exceto ficheiros de trabalho)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Reveal2Me</title>
-<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa azul para revelar uma foto escondida, ao estilo de Qix e Xonix. Primeiro escolhe-se o tema (homens ou mulheres); cada nível revela uma foto que fica guardada numa galeria, e há um contacto por email para enviar sugestões e imagens. Visual pop sobre fundo preto, com amarelo, azul elétrico e coral; o jogador e os inimigos são bonecos cartoon que se podem escolher.">
+<meta name="claude:search" content="Jogo para telemóvel em que se cortam pedaços de uma capa azul para revelar uma foto escondida, ao estilo de Qix e Xonix. Disponível em português e inglês. Primeiro escolhe-se o tema (homens, mulheres ou uma área +18 com verificação de idade); cada nível revela uma foto que fica guardada numa galeria, e há um contacto por email para enviar sugestões e imagens. Visual pop sobre fundo preto, com amarelo, azul elétrico e coral; o jogador e os inimigos são bonecos cartoon que se podem escolher.">
 <meta name="theme-color" content="#111111">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <body>
 
 <style>
-#home{max-width:560px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 16px 40px}
+#home{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 40px}
 #home header{text-align:center;padding:12px 0 20px}
 #home h1{font-size:clamp(48px,15vw,68px);color:#fff;text-shadow:4px 4px 0 var(--blue);transform:rotate(-3deg)}
 #home h1 b{color:var(--coral);font-weight:400}
@@ -49,11 +49,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 @keyframes pulse{50%{transform:scale(1.05) rotate(-2deg)}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #empty{color:var(--mute);text-align:center;margin-top:30px}
-#contact{margin-top:34px;padding:22px 18px;border:2px solid #fff;border-radius:18px;background:var(--card);text-align:center;box-shadow:5px 5px 0 var(--blue)}
+#contact{margin-top:8px;padding:22px 18px;border:2px solid #fff;border-radius:18px;background:var(--card);text-align:center;box-shadow:5px 5px 0 var(--blue)}
 #contact h3{font-size:26px;color:var(--yellow)}
 #contact p{color:var(--mute);margin:8px 0 16px}
 #mail{display:inline-flex;align-items:center;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
-#themes h2{font-size:28px;text-align:center;margin:6px 0 16px}
+#themes h2{font-size:28px;text-align:center;margin:30px 0 16px}
+#langs{display:flex;width:max-content;margin:0 0 4px auto;border:2px solid #fff;border-radius:10px;overflow:hidden}
+#langs button{min-width:44px;min-height:36px;font-weight:800;font-size:14px;background:transparent}
+#langs button[aria-pressed=true]{background:var(--yellow);color:#111}
+.theme .adult{position:absolute;top:12px;right:12px;background:var(--coral);color:#fff;border:2px solid #000;border-radius:8px;padding:0 8px;font-family:"Lilita One",sans-serif;font-size:18px}
+.theme.x18{background-image:repeating-linear-gradient(45deg,#2a2a2a 0 14px,#1c1c1c 14px 28px)!important;background-color:#1c1c1c}
+#age{position:fixed;z-index:20}
+#ageForm label{display:block;font-weight:800;margin-bottom:6px}
+#ageYear{width:9ch;font:800 22px Rubik,sans-serif;text-align:center;padding:8px;border-radius:12px;border:3px solid #fff;background:#111;color:#fff}
+#ageYear:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+#ageErr{min-height:22px;color:var(--coral)!important;font-weight:700;margin:8px 0 10px!important}
 #tlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
 .theme{position:relative;min-height:190px;border-radius:20px;border:3px solid #000;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:16px;text-align:left;box-shadow:5px 5px 0 var(--yellow);background:var(--blue) center/cover no-repeat}
 .theme:nth-child(2n){background-color:var(--coral)}
@@ -69,29 +79,30 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #reset{display:block;margin:34px auto 0;background:none;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px}
 </style>
 <main id="home">
+  <div id="langs" role="group" aria-label="Idioma / Language"><button data-l="pt">PT</button><button data-l="en">EN</button></div>
   <header>
     <h1>Reveal<b>2</b>Me</h1>
     <p id="sub">Revela a imagem, descobre quem está por baixo. Uma foto por nível.</p>
   </header>
+  <section id="contact" hidden>
+    <h3 data-t="contactT">Fala connosco</h3>
+    <p data-t="contactP">Tens comentários ou sugestões? Ou imagens que gostavas de ver na galeria? Envia-nos um email.</p>
+    <a class="btn ghost" id="mail" href="#"></a>
+  </section>
   <section id="themes">
-    <h2>Escolhe o tema</h2>
+    <h2 data-t="chooseTheme">Escolhe o tema</h2>
     <div id="tlist"></div>
   </section>
   <section id="levels" hidden>
     <div id="lvTop"><button class="icon" id="toThemes" aria-label="Voltar aos temas">‹</button><h2 id="tName"></h2></div>
     <div class="row">
       <button class="btn" id="play">Jogar</button>
-      <button class="btn ghost" id="chars">Personagens</button>
+      <button class="btn ghost" id="chars" data-t="characters">Personagens</button>
     </div>
     <p id="count"></p>
     <div id="grid"></div>
-    <p id="empty" hidden>Ainda não há fotos neste tema.</p>
+    <p id="empty" hidden data-t="empty">Ainda não há fotos neste tema.</p>
     <button id="reset">Recomeçar este tema do zero</button>
-  </section>
-  <section id="contact" hidden>
-    <h3>Fala connosco</h3>
-    <p>Tens comentários ou sugestões? Ou imagens que gostavas de ver na galeria? Envia-nos um email.</p>
-    <a class="btn ghost" id="mail" href="#"></a>
   </section>
 </main>
 
@@ -127,7 +138,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <span id="lives"></span>
   </div>
   <div id="bar"><div id="fill"></div></div>
-  <div id="pct"><span>Revelado <b id="pv">0%</b></span><span>Objetivo <b id="pt">75%</b></span></div>
+  <div id="pct"><span><span data-t="revealedL">Revelado</span> <b id="pv">0%</b></span><span><span data-t="goalL">Objetivo</span> <b id="pt">80%</b></span></div>
   <div id="stage"><canvas id="cv"></canvas></div>
   <div id="hint">Desliza o dedo para mudar de direção. Toca para parar.</div>
 
@@ -135,35 +146,35 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
     <h2 id="sTitle">Nível 1</h2>
     <p id="sGoal"></p>
     <ul class="how">
-      <li class="intro"><canvas data-who="player"></canvas><span>És tu. Andas pelo contorno da parte por revelar. Desliza para entrar e cortar.</span></li>
-      <li class="intro"><canvas data-who="enemy"></canvas><span>Se te apanharem a cortar ou tocarem no rasto, perdes uma vida.</span></li>
-      <li id="sLand"><canvas data-who="patrol"></canvas><span>Os diabinhos andam pelo contorno. Foge deles!</span></li>
+      <li class="intro"><canvas data-who="player"></canvas><span data-t="howPlayer">És tu. Andas pelo contorno da parte por revelar. Desliza para entrar e cortar.</span></li>
+      <li class="intro"><canvas data-who="enemy"></canvas><span data-t="howEnemy">Se te apanharem a cortar ou tocarem no rasto, perdes uma vida.</span></li>
+      <li id="sLand"><canvas data-who="patrol"></canvas><span data-t="howPatrol">Os diabinhos andam pelo contorno. Foge deles!</span></li>
     </ul>
-    <button class="btn" id="go">Começar</button>
+    <button class="btn" id="go" data-t="start">Começar</button>
   </div></div>
 
   <div class="ov" id="ovDie" hidden><div class="box" id="dieBox">
-    <h2>Perdeste uma vida!</h2>
+    <h2 data-t="lostLife">Perdeste uma vida!</h2>
     <p id="dText"></p>
-    <button class="btn" id="dGo">Continuar</button>
+    <button class="btn" id="dGo" data-t="continue">Continuar</button>
   </div></div>
 
   <div class="ov low" id="ovWin" hidden><div class="box">
     <h2 id="wTitle">Revelada!</h2>
     <p id="wText"></p>
-    <div class="row"><button class="btn ghost" id="wMenu">Galeria</button><button class="btn" id="wNext">Próximo nível</button></div>
+    <div class="row"><button class="btn ghost" id="wMenu" data-t="gallery">Galeria</button><button class="btn" id="wNext" data-t="nextLevel">Próximo nível</button></div>
   </div></div>
 
   <div class="ov" id="ovLose" hidden><div class="box">
-    <h2>Fim das vidas</h2>
+    <h2 data-t="outOfLives">Fim das vidas</h2>
     <p id="lText"></p>
-    <div class="row"><button class="btn ghost" id="lMenu">Menu</button><button class="btn" id="lRetry">Tentar outra vez</button></div>
+    <div class="row"><button class="btn ghost" id="lMenu" data-t="menu">Menu</button><button class="btn" id="lRetry" data-t="tryAgain">Tentar outra vez</button></div>
   </div></div>
 
   <div class="ov" id="ovPause" hidden><div class="box">
-    <h2>Pausa</h2>
-    <p>O jogo espera por ti.</p>
-    <button class="btn" id="resume">Continuar</button>
+    <h2 data-t="paused">Pausa</h2>
+    <p data-t="pausedP">O jogo espera por ti.</p>
+    <button class="btn" id="resume" data-t="continue">Continuar</button>
   </div></div>
 </section>
 
@@ -180,14 +191,32 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .chip[aria-pressed=true]{border:3px solid var(--yellow);background:#2a2a14}
 #oDone{display:block;margin:26px auto 0}
 </style>
+<div class="ov" id="age" hidden><div class="box">
+  <div id="ageAsk">
+    <h2 data-t="ageT">Só para maiores de 18</h2>
+    <p data-t="ageP">Esta área tem conteúdo explícito. Só podem jogar aqui pessoas com mais de 18 anos.</p>
+    <form id="ageForm" novalidate>
+      <label for="ageYear" data-t="ageL">Ano de nascimento</label>
+      <input id="ageYear" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="bday-year" placeholder="1995">
+      <p id="ageErr" role="alert"></p>
+      <div class="row"><button type="button" class="btn ghost" id="ageNo" data-t="cancel">Cancelar</button><button class="btn" id="ageGo" data-t="enter">Entrar</button></div>
+    </form>
+  </div>
+  <div id="ageBlock" hidden>
+    <h2 data-t="ageNoT">Não tens idade suficiente</h2>
+    <p data-t="ageNoP">Esta área é só para maiores de 18. Vais voltar ao início.</p>
+    <button class="btn" id="ageBack" data-t="backStart">Voltar ao início</button>
+  </div>
+</div></div>
+
 <section id="opts" hidden>
   <div class="in">
-    <div class="top"><h2>Personagens</h2><button class="icon" id="oClose" aria-label="Fechar">×</button></div>
-    <h3>Tu jogas com</h3>
+    <div class="top"><h2 data-t="characters">Personagens</h2><button class="icon" id="oClose" aria-label="Fechar">×</button></div>
+    <h3 data-t="playAs">Tu jogas com</h3>
     <div id="oPlayer"></div>
-    <h3>Foges de</h3>
+    <h3 data-t="runFrom">Foges de</h3>
     <div id="oEnemy"></div>
-    <button class="btn" id="oDone">Pronto</button>
+    <button class="btn" id="oDone" data-t="done">Pronto</button>
   </div>
 </section>
 
@@ -203,7 +232,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <img id="vImg" alt="Foto revelada">
   <div class="row">
     <button class="icon" id="vPrev" aria-label="Anterior">‹</button>
-    <button class="btn ghost" id="vReplay">Jogar de novo</button>
+    <button class="btn ghost" id="vReplay" data-t="playAgain">Jogar de novo</button>
     <button class="icon" id="vNext" aria-label="Seguinte">›</button>
   </div>
 </section>
@@ -217,8 +246,64 @@ const natural = (a, b) => a.localeCompare(b, undefined, {numeric: true, sensitiv
 const HEART = c => `<svg viewBox="0 0 24 24"><path fill="${c}" stroke="#fff" stroke-width="1.6" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 4.5 6.6 4.5c2.2 0 3.7 1.3 5.4 3.2 1.7-1.9 3.2-3.2 5.4-3.2 3.7 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg>`;
 const LOCK = '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 
+/* ---------- Idioma ---------- */
+const I18N = {
+  pt: {
+    chooseTheme: 'Escolhe o tema', characters: 'Personagens', empty: 'Ainda não há fotos neste tema.',
+    contactT: 'Fala connosco', contactP: 'Tens comentários ou sugestões? Ou imagens que gostavas de ver na galeria? Envia-nos um email.',
+    revealedL: 'Revelado', goalL: 'Objetivo', start: 'Começar', continue: 'Continuar', lostLife: 'Perdeste uma vida!',
+    gallery: 'Galeria', nextLevel: 'Próximo nível', outOfLives: 'Fim das vidas', menu: 'Menu', tryAgain: 'Tentar outra vez',
+    paused: 'Pausa', pausedP: 'O jogo espera por ti.', playAs: 'Tu jogas com', runFrom: 'Foges de', done: 'Pronto', playAgain: 'Jogar de novo',
+    howPlayer: 'És tu. Andas pelo contorno da parte por revelar. Desliza para entrar e cortar.',
+    howEnemy: 'Se te apanharem a cortar ou tocarem no rasto, perdes uma vida.',
+    howPatrol: 'Os diabinhos andam pelo contorno. Foge deles!',
+    ageT: 'Só para maiores de 18', ageP: 'Esta área tem conteúdo explícito. Só podem jogar aqui pessoas com mais de 18 anos.',
+    ageL: 'Ano de nascimento', cancel: 'Cancelar', enter: 'Entrar', ageBad: 'Indica um ano válido (por exemplo, 1995).',
+    ageNoT: 'Não tens idade suficiente', ageNoP: 'Esta área é só para maiores de 18. Vais voltar ao início.', backStart: 'Voltar ao início',
+    play: 'Jogar', viewGallery: 'Ver galeria', cont: n => `Continuar · nível ${n}`, count: (a, b) => `${a} de ${b} fotos reveladas`,
+    level: n => `Nível ${n}`, levelOf: (n, m) => `Nível ${n} de ${m}`, locked: n => `Nível ${n} bloqueado`, seePhoto: n => `Ver foto ${n}`,
+    reset: 'Recomeçar este tema do zero', resetSure: 'Toca outra vez para apagar o progresso deste tema',
+    tCount: (a, b) => `${a} de ${b} reveladas`, soon: 'Em breve', photoOf: (n, m) => `Foto ${n} de ${m}`,
+    loading: 'A carregar a foto…', loadFail: 'Não foi possível carregar esta foto.', hint: 'Desliza o dedo para mudar de direção. Toca para parar.',
+    goal: n => `Revela ${n}% da foto para a desbloquear.`, gone: n => n > 1 ? `${n} inimigos eliminados!` : 'Inimigo eliminado!',
+    ownTrail: 'Tocaste no teu próprio rasto.', hitTrail: 'Um inimigo tocou no teu rasto.', caught: 'Um inimigo apanhou-te.', devil: 'Um diabinho apanhou-te.',
+    lives: n => n === 1 ? 'Resta 1 vida.' : `Restam ${n} vidas.`, reached: (a, b) => `Chegaste a ${a}%, precisavas de ${b}%.`,
+    winT: 'Revelada!', allT: 'Todas reveladas!', winP: (n, m) => `Foto ${n} de ${m} desbloqueada.`, allP: m => `Desbloqueaste as ${m} fotos. Estão todas na galeria.`,
+    spicy: 'Picante',
+  },
+  en: {
+    chooseTheme: 'Choose a theme', characters: 'Characters', empty: 'There are no photos in this theme yet.',
+    contactT: 'Get in touch', contactP: "Got comments or suggestions? Or pictures you'd like to see in the gallery? Send us an email.",
+    revealedL: 'Revealed', goalL: 'Goal', start: 'Start', continue: 'Continue', lostLife: 'You lost a life!',
+    gallery: 'Gallery', nextLevel: 'Next level', outOfLives: 'Out of lives', menu: 'Menu', tryAgain: 'Try again',
+    paused: 'Paused', pausedP: 'The game is waiting for you.', playAs: 'You play as', runFrom: 'You run from', done: 'Done', playAgain: 'Play again',
+    howPlayer: "That's you. You move along the edge of the hidden area. Swipe into it to cut.",
+    howEnemy: 'If they catch you while cutting or touch your trail, you lose a life.',
+    howPatrol: 'Little devils roam the edge. Stay away from them!',
+    ageT: 'Adults only (18+)', ageP: 'This area has explicit content. Only people over 18 may play here.',
+    ageL: 'Year of birth', cancel: 'Cancel', enter: 'Enter', ageBad: 'Enter a valid year (for example, 1995).',
+    ageNoT: "You're not old enough", ageNoP: 'This area is for adults only. Taking you back to the start.', backStart: 'Back to start',
+    play: 'Play', viewGallery: 'View gallery', cont: n => `Continue · level ${n}`, count: (a, b) => `${a} of ${b} photos revealed`,
+    level: n => `Level ${n}`, levelOf: (n, m) => `Level ${n} of ${m}`, locked: n => `Level ${n} locked`, seePhoto: n => `View photo ${n}`,
+    reset: 'Restart this theme', resetSure: "Tap again to erase this theme's progress",
+    tCount: (a, b) => `${a} of ${b} revealed`, soon: 'Coming soon', photoOf: (n, m) => `Photo ${n} of ${m}`,
+    loading: 'Loading photo…', loadFail: "Couldn't load this photo.", hint: 'Swipe to change direction. Tap to stop.',
+    goal: n => `Reveal ${n}% of the photo to unlock it.`, gone: n => n > 1 ? `${n} enemies eliminated!` : 'Enemy eliminated!',
+    ownTrail: 'You touched your own trail.', hitTrail: 'An enemy touched your trail.', caught: 'An enemy caught you.', devil: 'A little devil caught you.',
+    lives: n => n === 1 ? '1 life left.' : `${n} lives left.`, reached: (a, b) => `You reached ${a}%, you needed ${b}%.`,
+    winT: 'Revealed!', allT: 'All revealed!', winP: (n, m) => `Photo ${n} of ${m} unlocked.`, allP: m => `You unlocked all ${m} photos. They're all in the gallery.`,
+    spicy: 'Spicy',
+  },
+};
+const LKEY = 'reveal2me.lang';
+let lang = (() => { try { const l = localStorage.getItem(LKEY); if (I18N[l]) return l; } catch (e) {} return /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en'; })();
+const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.pt[k]; return typeof v === 'function' ? v(...a) : v; };
+// texto do config.js: "texto" ou { pt: "...", en: "..." }
+const tx = v => v && typeof v === 'object' ? (v[lang] ?? v.pt ?? Object.values(v)[0] ?? '') : (v ?? '');
+
 /* ---------- Bonecos (desenhados em canvas, centrados, h = meio tamanho) ---------- */
 const SKIN = '#ffc39e', K = '#141414';
+const sname = id => lang === 'en' ? SPR[id].e : SPR[id].n;
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function circ(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); }
 function ell(c, x, y, a, b) { c.beginPath(); c.ellipse(x, y, a, b, 0, 0, Math.PI * 2); }
@@ -232,42 +317,42 @@ function heartP(c, x, y, s) {
 function starP(c, r, n, inner) { c.beginPath(); for (let j = 0; j < n * 2; j++) { const a = j * Math.PI / n - Math.PI / 2, q = j % 2 ? r * inner : r; c.lineTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); }
 
 const SPR = {
-  coracao: {n: 'Coração', d(c, h) { heartP(c, 0, h * 0.08, h * 2.1); F(c, '#ff5a36'); dot(c, -h * 0.4, -h * 0.3, h * 0.15, '#ffffffcc'); }},
-  carro: {n: 'Carro', face: 1, d(c, h) {
+  coracao: {n: 'Coração', e: 'Heart', d(c, h) { heartP(c, 0, h * 0.08, h * 2.1); F(c, '#ff5a36'); dot(c, -h * 0.4, -h * 0.3, h * 0.15, '#ffffffcc'); }},
+  carro: {n: 'Carro', e: 'Car', face: 1, d(c, h) {
     c.beginPath(); c.moveTo(-h * 0.55, -h * 0.05); c.lineTo(-h * 0.3, -h * 0.62); c.lineTo(h * 0.3, -h * 0.62); c.lineTo(h * 0.6, -h * 0.05); c.closePath(); F(c, '#ff5a36');
     c.beginPath(); c.moveTo(-h * 0.36, -h * 0.1); c.lineTo(-h * 0.2, -h * 0.48); c.lineTo(h * 0.22, -h * 0.48); c.lineTo(h * 0.42, -h * 0.1); c.closePath(); F(c, '#bfe3ff');
     rr(c, -h, -h * 0.12, h * 2, h * 0.62, h * 0.22); F(c, '#ff5a36');
     dot(c, h * 0.82, h * 0.1, h * 0.1, '#ffe94a');
     for (const x of [-h * 0.52, h * 0.52]) { circ(c, x, h * 0.52, h * 0.3); F(c, '#222'); dot(c, x, h * 0.52, h * 0.11, '#ddd'); }
   }},
-  foguete: {n: 'Foguete', turn: 1, d(c, h) {
+  foguete: {n: 'Foguete', e: 'Rocket', turn: 1, d(c, h) {
     c.beginPath(); c.moveTo(-h * 0.22, h * 0.75); c.quadraticCurveTo(0, h * 1.25, h * 0.22, h * 0.75); c.closePath(); F(c, '#ffb800');
     for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * h * 0.35, h * 0.1); c.lineTo(s * h * 0.75, h * 0.75); c.lineTo(s * h * 0.3, h * 0.65); c.closePath(); F(c, '#ff5a36'); }
     ell(c, 0, h * 0.05, h * 0.42, h * 0.85); F(c, '#f2f2f2');
     c.beginPath(); c.moveTo(-h * 0.33, -h * 0.4); c.quadraticCurveTo(0, -h * 1.15, h * 0.33, -h * 0.4); c.closePath(); F(c, '#ff5a36');
     circ(c, 0, -h * 0.05, h * 0.2); F(c, '#2e5bff');
   }},
-  gato: {n: 'Gato', d(c, h) {
+  gato: {n: 'Gato', e: 'Cat', d(c, h) {
     for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * h * 0.8, -h * 0.05); c.lineTo(s * h * 0.62, -h * 0.95); c.lineTo(s * h * 0.12, -h * 0.55); c.closePath(); F(c, '#ff9f43'); }
     circ(c, 0, h * 0.12, h * 0.8); F(c, '#ff9f43');
     for (const s of [-1, 1]) { ell(c, s * h * 0.3, 0, h * 0.11, h * 0.17); c.fillStyle = K; c.fill(); }
     c.beginPath(); c.moveTo(-h * 0.1, h * 0.25); c.lineTo(h * 0.1, h * 0.25); c.lineTo(0, h * 0.37); c.closePath(); c.fillStyle = '#ff6b9a'; c.fill();
     c.beginPath(); for (const s of [-1, 1]) for (const dy of [-0.06, 0.08]) { c.moveTo(s * h * 0.25, h * (0.35 + dy / 2)); c.lineTo(s * h * 0.95, h * (0.3 + dy)); } c.lineWidth /= 2; c.stroke(); c.lineWidth *= 2;
   }},
-  pato: {n: 'Patinho', face: 1, d(c, h) {
+  pato: {n: 'Patinho', e: 'Duckling', face: 1, d(c, h) {
     ell(c, -h * 0.05, h * 0.38, h * 0.9, h * 0.52); F(c, '#ffd93b');
     circ(c, h * 0.2, -h * 0.35, h * 0.45); F(c, '#ffd93b');
     ell(c, h * 0.72, -h * 0.25, h * 0.3, h * 0.13); F(c, '#ff8c1a');
     dot(c, h * 0.32, -h * 0.47, h * 0.09, K);
     c.beginPath(); c.moveTo(-h * 0.55, h * 0.3); c.quadraticCurveTo(-h * 0.1, h * 0.55, h * 0.2, h * 0.25); c.stroke();
   }},
-  batom: {n: 'Batom', d(c, h) {
+  batom: {n: 'Batom', e: 'Lipstick', d(c, h) {
     c.beginPath(); c.moveTo(-h * 0.28, -h * 0.25); c.lineTo(-h * 0.28, -h * 0.7); c.lineTo(h * 0.28, -h * 0.98); c.lineTo(h * 0.28, -h * 0.25); c.closePath(); F(c, '#e0144c');
     rr(c, -h * 0.36, -h * 0.3, h * 0.72, h * 0.34, h * 0.05); F(c, '#d9a520');
     rr(c, -h * 0.42, h * 0.02, h * 0.84, h * 0.95, h * 0.1); F(c, '#f5c542');
     c.fillStyle = '#ffffff88'; c.fillRect(-h * 0.25, h * 0.12, h * 0.1, h * 0.7);
   }},
-  abelha: {n: 'Abelha', face: 1, d(c, h) {
+  abelha: {n: 'Abelha', e: 'Bee', face: 1, d(c, h) {
     ell(c, -h * 0.25, -h * 0.55, h * 0.3, h * 0.22); F(c, '#e8f6ff');
     ell(c, h * 0.15, -h * 0.62, h * 0.3, h * 0.22); F(c, '#e8f6ff');
     c.beginPath(); c.moveTo(-h * 0.85, h * 0.1); c.lineTo(-h * 1.05, h * 0.15); c.lineTo(-h * 0.82, h * 0.25); c.closePath(); F(c, K);
@@ -276,24 +361,24 @@ const SPR = {
     ell(c, 0, h * 0.15, h * 0.88, h * 0.58); c.stroke();
     dot(c, h * 0.58, h * 0.02, h * 0.1, K);
   }},
-  estrela: {n: 'Estrela', spin: 1, d(c, h) { starP(c, h, 5, 0.48); F(c, '#ffe94a'); }},
-  bomba: {n: 'Bomba', d(c, h) {
+  estrela: {n: 'Estrela', e: 'Star', spin: 1, d(c, h) { starP(c, h, 5, 0.48); F(c, '#ffe94a'); }},
+  bomba: {n: 'Bomba', e: 'Bomb', d(c, h) {
     c.beginPath(); c.moveTo(h * 0.25, -h * 0.55); c.quadraticCurveTo(h * 0.45, -h * 0.95, h * 0.75, -h * 0.82); c.stroke();
     c.save(); c.translate(h * 0.78, -h * 0.82); starP(c, h * 0.28, 6, 0.45); c.fillStyle = '#ffb800'; c.fill(); c.restore();
     rr(c, -h * 0.05, -h * 0.72, h * 0.4, h * 0.3, h * 0.06); F(c, '#555');
     circ(c, 0, h * 0.12, h * 0.75); c.fillStyle = '#2b2b2b'; c.fill(); c.strokeStyle = '#fff'; c.stroke(); c.strokeStyle = K;
     dot(c, -h * 0.3, -h * 0.15, h * 0.14, '#ffffffaa');
   }},
-  raio: {n: 'Raio', d(c, h) {
+  raio: {n: 'Raio', e: 'Lightning', d(c, h) {
     c.beginPath(); c.moveTo(h * 0.2, -h); c.lineTo(-h * 0.6, h * 0.12); c.lineTo(-h * 0.05, h * 0.12); c.lineTo(-h * 0.25, h); c.lineTo(h * 0.62, -h * 0.18); c.lineTo(h * 0.07, -h * 0.18); c.closePath(); F(c, '#ffd400');
   }},
-  fantasma: {n: 'Fantasma', d(c, h) {
+  fantasma: {n: 'Fantasma', e: 'Ghost', d(c, h) {
     c.beginPath(); c.moveTo(-h * 0.8, h * 0.9); c.lineTo(-h * 0.8, -h * 0.1); c.arc(0, -h * 0.1, h * 0.8, Math.PI, 0); c.lineTo(h * 0.8, h * 0.9);
     for (let j = 1; j <= 4; j++) c.lineTo(h * 0.8 - j * h * 0.4, h * (j % 2 ? 0.62 : 0.9)); c.closePath(); F(c, '#f4f4f4');
     for (const s of [-1, 1]) { ell(c, s * h * 0.28, -h * 0.15, h * 0.13, h * 0.2); c.fillStyle = K; c.fill(); }
     ell(c, 0, h * 0.25, h * 0.12, h * 0.15); c.fill();
   }},
-  cacto: {n: 'Cacto', d(c, h) {
+  cacto: {n: 'Cacto', e: 'Cactus', d(c, h) {
     rr(c, -h * 0.9, -h * 0.45, h * 0.34, h * 0.75, h * 0.17); F(c, '#3cc46b');
     rr(c, -h * 0.9, h * 0.05, h * 0.75, h * 0.28, h * 0.14); F(c, '#3cc46b');
     rr(c, h * 0.56, -h * 0.7, h * 0.34, h * 0.7, h * 0.17); F(c, '#3cc46b');
@@ -302,20 +387,20 @@ const SPR = {
     circ(c, 0, -h * 0.85, h * 0.2); F(c, '#ff7ac6');
     for (const [x, y] of [[-0.12, -0.3], [0.15, 0.1], [-0.1, 0.5]]) dot(c, x * h, y * h, h * 0.05, K);
   }},
-  malagueta: {n: 'Malagueta', d(c, h) {
+  malagueta: {n: 'Malagueta', e: 'Chili', d(c, h) {
     c.beginPath(); c.moveTo(-h * 0.55, -h * 0.55); c.bezierCurveTo(-h * 0.95, h * 0.3, 0, h * 0.95, h * 0.8, h * 0.85); c.bezierCurveTo(h * 0.15, h * 0.4, h * 0.1, -h * 0.3, -h * 0.15, -h * 0.7); c.closePath(); F(c, '#ff2b2b');
     c.beginPath(); c.moveTo(-h * 0.6, -h * 0.62); c.quadraticCurveTo(-h * 0.35, -h * 0.9, -h * 0.1, -h * 0.72); c.quadraticCurveTo(-h * 0.2, -h * 0.95, -h * 0.05, -h * 1.05); c.stroke();
     c.beginPath(); c.moveTo(-h * 0.6, -h * 0.62); c.quadraticCurveTo(-h * 0.35, -h * 0.85, -h * 0.1, -h * 0.72); c.lineTo(-h * 0.3, -h * 0.5); c.closePath(); F(c, '#3cc46b');
     dot(c, -h * 0.3, -h * 0.15, h * 0.1, '#ffffffaa');
   }},
-  caveira: {n: 'Caveira', d(c, h) {
+  caveira: {n: 'Caveira', e: 'Skull', d(c, h) {
     rr(c, -h * 0.42, h * 0.3, h * 0.84, h * 0.62, h * 0.16); F(c, '#f4f4f4');
     circ(c, 0, -h * 0.15, h * 0.78); F(c, '#f4f4f4');
     for (const s of [-1, 1]) dot(c, s * h * 0.3, -h * 0.12, h * 0.22, K);
     c.beginPath(); c.moveTo(0, h * 0.15); c.lineTo(-h * 0.1, h * 0.32); c.lineTo(h * 0.1, h * 0.32); c.closePath(); c.fillStyle = K; c.fill();
     c.beginPath(); for (const x of [-0.2, 0, 0.2]) { c.moveTo(x * h, h * 0.62); c.lineTo(x * h, h * 0.9); } c.stroke();
   }},
-  penis: {n: 'Pénis', hot: 1, d(c, h) {
+  penis: {n: 'Pénis', e: 'Penis', hot: 1, d(c, h) {
     for (const s of [-1, 1]) { circ(c, s * h * 0.34, h * 0.62, h * 0.36); F(c, SKIN); }
     rr(c, -h * 0.3, -h * 0.55, h * 0.6, h * 1.2, h * 0.28); F(c, SKIN);
     ell(c, 0, -h * 0.62, h * 0.4, h * 0.34); F(c, '#ff7f8f');
@@ -324,25 +409,25 @@ const SPR = {
     c.beginPath(); c.arc(0, h * 0.05, h * 0.12, 0.2, Math.PI - 0.2); c.lineWidth /= 1.5; c.stroke(); c.lineWidth *= 1.5;
     for (const s of [-1, 1]) dot(c, s * h * 0.2, h * 0.12, h * 0.06, '#ff7f8f99');
   }},
-  vagina: {n: 'Vagina', hot: 1, d(c, h) {
+  vagina: {n: 'Vagina', e: 'Vagina', hot: 1, d(c, h) {
     const al = (sx, sy) => { c.beginPath(); c.moveTo(0, -h * sy); c.bezierCurveTo(h * sx, -h * sy * 0.5, h * sx, h * sy * 0.5, 0, h * sy); c.bezierCurveTo(-h * sx, h * sy * 0.5, -h * sx, -h * sy * 0.5, 0, -h * sy); c.closePath(); };
     al(0.85, 0.98); F(c, '#ff9fbd');
     al(0.42, 0.72); F(c, '#e0457b');
     al(0.1, 0.5); c.fillStyle = '#9e1f4f'; c.fill();
     circ(c, 0, -h * 0.6, h * 0.1); F(c, '#ffd1e0');
   }},
-  rabo: {n: 'Rabo', hot: 1, d(c, h) {
+  rabo: {n: 'Rabo', e: 'Butt', hot: 1, d(c, h) {
     circ(c, -h * 0.42, h * 0.08, h * 0.6); F(c, SKIN);
     circ(c, h * 0.42, h * 0.08, h * 0.6); F(c, SKIN);
     c.beginPath(); c.moveTo(0, -h * 0.5); c.quadraticCurveTo(h * 0.05, -h * 0.2, 0, h * 0.05); c.stroke();
     for (const s of [-1, 1]) { ell(c, s * h * 0.45, h * 0.25, h * 0.18, h * 0.1); c.fillStyle = '#ff7f8f66'; c.fill(); }
   }},
-  mamas: {n: 'Mamas', hot: 1, d(c, h) {
+  mamas: {n: 'Mamas', e: 'Boobs', hot: 1, d(c, h) {
     for (const s of [-1, 1]) { circ(c, s * h * 0.46, h * 0.12, h * 0.54); F(c, SKIN); }
     c.beginPath(); c.moveTo(-h * 0.1, -h * 0.55); c.quadraticCurveTo(0, -h * 0.2, h * 0.1, -h * 0.55); c.stroke();
     for (const s of [-1, 1]) { circ(c, s * h * 0.52, h * 0.32, h * 0.08); c.fillStyle = '#e0457b'; c.fill(); dot(c, s * h * 0.25, -h * 0.12, h * 0.1, '#ffffff88'); }
   }},
-  diabinho: {n: 'Diabinho', d(c, h) {
+  diabinho: {n: 'Diabinho', e: 'Little devil', d(c, h) {
     for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * h * 0.6, -h * 0.35); c.lineTo(s * h * 0.75, -h * 1.0); c.lineTo(s * h * 0.25, -h * 0.65); c.closePath(); F(c, '#ffe94a'); }
     circ(c, 0, h * 0.05, h * 0.78); F(c, '#e8203a');
     for (const s of [-1, 1]) { circ(c, s * h * 0.28, -h * 0.08, h * 0.2); F(c, '#fff'); dot(c, s * h * 0.28 + h * 0.05, -h * 0.05, h * 0.09, K); }
@@ -376,7 +461,7 @@ for (const r of ['jogador', 'inimigo']) {
   CFG[r] = {escolhido: esc, opcoes: ops.includes(esc) ? ops : [esc, ...ops]};
 }
 CFG.vidas = Math.max(1, Math.min(9, CFG.vidas | 0 || 3));
-if (CFG.subtitulo) $('#sub').textContent = CFG.subtitulo;
+
 $('#chars').hidden = !CFG.deixarEscolherNoJogo;
 {
   const em = String(CFG.emailContacto || '').trim();
@@ -389,7 +474,7 @@ $('#chars').hidden = !CFG.deixarEscolherNoJogo;
 
 // Temas: cada um tem a sua pasta de fotos, os seus níveis e o seu progresso
 const TEMAS = (Array.isArray(CFG.temas) && CFG.temas.length ? CFG.temas : [{id: 'homens', nome: 'Homens', pasta: 'fotos/homens'}, {id: 'mulheres', nome: 'Mulheres', pasta: 'fotos/mulheres'}])
-  .map((t, k) => ({id: String(t.id || 'tema' + k).replace(/[^\w-]/g, ''), nome: String(t.nome || t.id || 'Tema'), pasta: String(t.pasta || 'fotos').replace(/^\/+|\/+$/g, '').replace(/\.\.+/g, '')}))
+  .map((t, k) => ({id: String(t.id || 'tema' + k).replace(/[^\w-]/g, ''), nome: t.nome || t.id || 'Tema', adult: !!t.maiores18, pasta: String(t.pasta || 'fotos').replace(/^\/+|\/+$/g, '').replace(/\.\.+/g, '')}))
   .filter((t, k, a) => t.id && a.findIndex(x => x.id === t.id) === k);
 const byTheme = {};          // fotos de cada tema
 let T = TEMAS[0];            // tema escolhido
@@ -443,15 +528,15 @@ const playable = i => isRev(photos[i]) || i === nextIndex();
 /* ---------- Menu ---------- */
 function renderHome() {
   const done = photos.filter(isRev).length, nx = nextIndex();
-  $('#tName').textContent = T.nome;
-  $('#count').textContent = photos.length ? `${done} de ${photos.length} fotos reveladas` : '';
+  $('#tName').textContent = tx(T.nome);
+  $('#count').textContent = photos.length ? t('count', done, photos.length) : '';
   $('#empty').hidden = photos.length > 0;
   $('#play').hidden = !photos.length;
-  $('#play').textContent = nx < 0 ? 'Ver galeria' : done ? `Continuar · nível ${nx + 1}` : 'Jogar';
+  $('#play').textContent = nx < 0 ? t('viewGallery') : done ? t('cont', nx + 1) : t('play');
   $('#grid').innerHTML = photos.map((n, i) => {
-    if (isRev(n)) return `<button class="tile done" data-i="${i}" aria-label="Ver foto ${i + 1}"><img src="${src(n)}" alt="" loading="lazy"><span class="n">${i + 1}</span></button>`;
-    if (i === nx) return `<button class="tile next" data-i="${i}"><span>Nível ${i + 1}</span></button>`;
-    return `<button class="tile locked" data-i="${i}" aria-label="Nível ${i + 1} bloqueado">${LOCK}<span class="n">${i + 1}</span></button>`;
+    if (isRev(n)) return `<button class="tile done" data-i="${i}" aria-label="${t('seePhoto', i + 1)}"><img src="${src(n)}" alt="" loading="lazy"><span class="n">${i + 1}</span></button>`;
+    if (i === nx) return `<button class="tile next" data-i="${i}"><span>${t('level', i + 1)}</span></button>`;
+    return `<button class="tile locked" data-i="${i}" aria-label="${t('locked', i + 1)}">${LOCK}<span class="n">${i + 1}</span></button>`;
   }).join('');
 }
 $('#grid').addEventListener('click', e => {
@@ -464,21 +549,22 @@ $('#grid').addEventListener('click', e => {
 $('#play').addEventListener('click', () => { const nx = nextIndex(); if (nx < 0) openViewer(0); else startLevel(nx); });
 let resetArmed = false;
 $('#reset').addEventListener('click', () => {
-  const L = 'Recomeçar este tema do zero';
-  if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Toca outra vez para apagar o progresso deste tema'; setTimeout(() => { resetArmed = false; $('#reset').textContent = L; }, 3000); return; }
+  const L = t('reset');
+  if (!resetArmed) { resetArmed = true; $('#reset').textContent = t('resetSure'); setTimeout(() => { resetArmed = false; $('#reset').textContent = L; }, 3000); return; }
   photos.forEach(n => revealed.delete(rk(n))); save(); resetArmed = false; $('#reset').textContent = L; renderHome();
 });
 
 /* ---------- Temas ---------- */
+const tr = t;
 function renderThemes() {
   $('#themes').hidden = false; $('#levels').hidden = true;
   $('#tlist').innerHTML = TEMAS.map((t, k) => {
     const l = byTheme[t.id] || [], done = l.filter(n => revealed.has(rk(n, t)));
-    const bg = done.length ? ` style="background-image:url('${encodeURI(t.pasta)}/${encodeURIComponent(done[done.length - 1]).replace(/'/g, '%27')}')"` : '';
-    const info = l.length ? `${done.length} de ${l.length} reveladas` : 'Em breve';
-    return `<button class="theme${l.length ? '' : ' soon'}" data-k="${k}"${bg}${l.length ? '' : ' aria-disabled="true"'}><b></b><small>${info}</small></button>`;
+    const bg = done.length && !t.adult ? ` style="background-image:url('${encodeURI(t.pasta)}/${encodeURIComponent(done[done.length - 1]).replace(/'/g, '%27')}')"` : '';
+    const info = l.length ? tr('tCount', done.length, l.length) : tr('soon');
+    return `<button class="theme${l.length ? '' : ' soon'}${t.adult ? ' x18' : ''}" data-k="${k}"${bg}${l.length ? '' : ' aria-disabled="true"'}>${t.adult && !/18/.test(tx(t.nome)) ? '<span class="adult">+18</span>' : ''}<b></b><small>${info}</small></button>`;
   }).join('');
-  document.querySelectorAll('#tlist .theme b').forEach((b, k) => { b.textContent = TEMAS[k].nome; });
+  document.querySelectorAll('#tlist .theme b').forEach((b, k) => { b.textContent = tx(TEMAS[k].nome); });
 }
 function openTheme(t) {
   T = t; photos = byTheme[t.id] || [];
@@ -487,17 +573,45 @@ function openTheme(t) {
 }
 $('#tlist').addEventListener('click', e => {
   const b = e.target.closest('.theme'); if (!b) return;
-  const t = TEMAS[+b.dataset.k];
-  if ((byTheme[t.id] || []).length) openTheme(t);
+  const th = TEMAS[+b.dataset.k];
+  if (!(byTheme[th.id] || []).length) return;
+  if (th.adult) askAge(th); else openTheme(th);
 });
+
+/* ---------- Verificação de idade (temas +18) ---------- */
+let ageTheme = null, ageTimer = 0;
+const refused = () => { try { return sessionStorage.getItem('reveal2me.menor') === '1'; } catch (e) { return false; } };
+function askAge(th) {
+  ageTheme = th;
+  $('#ageYear').value = ''; $('#ageErr').textContent = '';
+  const no = refused();
+  $('#ageAsk').hidden = no; $('#ageBlock').hidden = !no;
+  $('#age').hidden = false;
+  if (no) ageBlock(); else $('#ageYear').focus();
+}
+function ageClose() { clearTimeout(ageTimer); $('#age').hidden = true; ageTheme = null; }
+function ageBlock() {
+  $('#ageAsk').hidden = true; $('#ageBlock').hidden = false; $('#ageBack').focus();
+  clearTimeout(ageTimer); ageTimer = setTimeout(() => { ageClose(); renderThemes(); scrollTo(0, 0); }, 4000);
+}
+$('#ageForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const y = +$('#ageYear').value.trim(), now = new Date().getFullYear();
+  if (!/^\d{4}$/.test($('#ageYear').value.trim()) || y < now - 120 || y > now) { $('#ageErr').textContent = t('ageBad'); return; }
+  // Só com o ano não se sabe se já fez anos: entra quem tem 18 anos completos de certeza
+  if (now - y - 1 >= 18) { const th = ageTheme; ageClose(); openTheme(th); }
+  else { try { sessionStorage.setItem('reveal2me.menor', '1'); } catch (e) {} ageBlock(); }
+});
+$('#ageNo').onclick = ageClose;
+$('#ageBack').onclick = () => { ageClose(); renderThemes(); scrollTo(0, 0); };
 $('#toThemes').onclick = () => renderThemes();
 
 /* ---------- Personagens ---------- */
 function renderOpts() {
   for (const [r, el] of [['jogador', '#oPlayer'], ['inimigo', '#oEnemy']]) {
     const ops = CFG[r].opcoes, normal = ops.filter(id => !SPR[id].hot), hot = ops.filter(id => SPR[id].hot);
-    const chips = l => `<div class="chips">${l.map(id => `<button class="chip" data-r="${r}" data-id="${id}" aria-pressed="${pick[r] === id}"><canvas></canvas>${SPR[id].n}</button>`).join('')}</div>`;
-    $(el).innerHTML = (normal.length ? chips(normal) : '') + (hot.length ? `<h4>Picante</h4>${chips(hot)}` : '');
+    const chips = l => `<div class="chips">${l.map(id => `<button class="chip" data-r="${r}" data-id="${id}" aria-pressed="${pick[r] === id}"><canvas></canvas>${sname(id)}</button>`).join('')}</div>`;
+    $(el).innerHTML = (normal.length ? chips(normal) : '') + (hot.length ? `<h4>${t('spicy')}</h4>${chips(hot)}` : '');
   }
   document.querySelectorAll('#opts .chip').forEach(b => preview(b.querySelector('canvas'), b.dataset.id, 56));
 }
@@ -516,7 +630,7 @@ function openViewer(i) { vi = i; $('#viewer').hidden = false; showV(); }
 function showV() {
   const list = shown(), k = list.indexOf(vi);
   $('#vImg').src = src(photos[vi]);
-  $('#vNum').textContent = `Foto ${vi + 1} de ${photos.length}`;
+  $('#vNum').textContent = t('photoOf', vi + 1, photos.length);
   $('#vPrev').style.visibility = k > 0 ? '' : 'hidden';
   $('#vNext').style.visibility = k < list.length - 1 ? '' : 'hidden';
 }
@@ -550,10 +664,10 @@ function loadImg(s) { return new Promise((ok, bad) => { const im = new Image(); 
 
 async function startLevel(i) {
   $('#home').hidden = true; $('#viewer').hidden = true; $('#opts').hidden = true; $('#game').hidden = false;
-  hideOv(); hint('A carregar a foto…');
+  hideOv(); hint(t('loading'));
   let img;
   try { await document.fonts.load('40px "Lilita One"'); } catch (e) {}
-  try { img = await loadImg(src(photos[i])); } catch (e) { hint('Não foi possível carregar esta foto.'); return; }
+  try { img = await loadImg(src(photos[i])); } catch (e) { hint(t('loadFail')); return; }
   const c = config(i, photos.length);
   const long = 60, ar = img.naturalWidth / img.naturalHeight;
   const cols = ar >= 1 ? long : Math.max(30, Math.round(long * ar));
@@ -576,12 +690,12 @@ async function startLevel(i) {
     G.pats.push({x, y, px: x, py: y, tx: x, ty: y, t: 0, rot: 0});
   }
   G.pats.forEach(e => patNext(e));
-  $('#lvl').textContent = `Nível ${i + 1} de ${photos.length}`;
+  $('#lvl').textContent = t('levelOf', i + 1, photos.length);
   $('#pt').textContent = c.target + '%';
-  hint('Desliza o dedo para mudar de direção. Toca para parar.');
+  hint(t('hint'));
   updHud(); resize();
-  $('#sTitle').textContent = `Nível ${i + 1}`;
-  $('#sGoal').textContent = `Revela ${c.target}% da foto para a desbloquear.`;
+  $('#sTitle').textContent = t('level', i + 1);
+  $('#sGoal').textContent = t('goal', c.target);
   // Explicações só quando há algo novo: no primeiro nível e quando os diabinhos aparecem pela primeira vez
   const first = i === 0, newPatrol = c.patrols > 0 && (i === 0 || config(i - 1, photos.length).patrols === 0);
   document.querySelectorAll('#ovStart .intro').forEach(li => li.hidden = !first);
@@ -592,11 +706,10 @@ async function startLevel(i) {
 }
 
 let hintT = 0;
-const HINT = 'Desliza o dedo para mudar de direção. Toca para parar.';
 function hint(t, hot) {
   const el = $('#hint'); el.textContent = t; el.classList.toggle('hot', !!hot);
   clearTimeout(hintT);
-  if (hot) hintT = setTimeout(() => hint(HINT), 1800);
+  if (hot) hintT = setTimeout(() => hint(t('hint')), 1800);
 }
 
 function resize() {
@@ -701,7 +814,7 @@ function stepPlayer() {
   const x = p.x + p.dx, y = p.y + p.dy, v = cell(x, y);
   if (v === 3) { p.dx = p.dy = 0; return; }
   const k = y * G.cols + x;
-  if (v === 2) { die('Tocaste no teu próprio rasto.'); return; }
+  if (v === 2) { die(t('ownTrail')); return; }
   if (!p.drawing) {
     if (v === 0) { p.drawing = true; p.sx = p.x; p.sy = p.y; G.grid[k] = 2; G.trail.push(k); }
     else if (!isEdge(x, y)) { p.dx = p.dy = 0; return; } // só anda pelo contorno
@@ -737,7 +850,7 @@ function capture() {
   let land = 0;
   for (let k = 0; k < grid.length; k++) { if (grid[k] === 0 && comp[k] !== keep) grid[k] = 1; land += grid[k] === 1; }
   const gone = before - G.balls.length;
-  if (gone) hint(gone > 1 ? `${gone} inimigos eliminados!` : 'Inimigo eliminado!', true);
+  if (gone) hint(t('gone', gone), true);
   const p = G.p; [p.x, p.y] = nearestEdge(p.x, p.y);
   for (const e of G.pats) {
     if (!isEdge(e.x, e.y)) placePat(e);
@@ -760,11 +873,11 @@ function die(msg) {
   updHud();
   if (G.lives <= 0) {
     G.state = 'lost';
-    $('#lText').textContent = `${msg} Chegaste a ${G.pct}%, precisavas de ${G.c.target}%.`;
+    $('#lText').textContent = `${msg} ${t('reached', G.pct, G.c.target)}`;
     showOv('#ovLose');
   } else {
     G.state = 'dead';
-    $('#dText').textContent = `${msg} ${G.lives === 1 ? 'Resta 1 vida' : `Restam ${G.lives} vidas`}.`;
+    $('#dText').textContent = `${msg} ${t('lives', G.lives)}`;
     showOv('#ovDie');
   }
 }
@@ -804,8 +917,8 @@ function update(dt) {
       moveBall(b, dt / n);
       const under = cell(Math.floor(b.x), Math.floor(b.y));
       const ahead = cell(Math.floor(b.x + Math.sign(b.vx) * 0.45), Math.floor(b.y + Math.sign(b.vy) * 0.45));
-      if (under === 2 || ahead === 2) { die('Um inimigo tocou no teu rasto.'); return; }
-      if (p.drawing && Math.hypot(b.x - px, b.y - py) < 1.3) { die('Um inimigo apanhou-te.'); return; }
+      if (under === 2 || ahead === 2) { die(t('hitTrail')); return; }
+      if (p.drawing && Math.hypot(b.x - px, b.y - py) < 1.3) { die(t('caught')); return; }
     }
     b.rot += dt * 3;
   }
@@ -814,7 +927,7 @@ function update(dt) {
     while (e.t >= 1) { e.t -= 1; e.px = e.x; e.py = e.y; e.x = e.tx; e.y = e.ty; if (!isEdge(e.x, e.y)) { placePat(e); continue; } patNext(e); }
     e.rot += dt * 4;
     const ex = e.x + (e.tx - e.x) * e.t + 0.5, ey = e.y + (e.ty - e.y) * e.t + 0.5;
-    if (Math.hypot(ex - px, ey - py) < 1.1) { die('Um diabinho apanhou-te.'); return; }
+    if (Math.hypot(ex - px, ey - py) < 1.1) { die(t('devil')); return; }
   }
 }
 
@@ -845,8 +958,8 @@ function win() {
   G.state = 'won'; G.p.drawing = false;
   revealed.add(rk(photos[G.i])); save();
   const nx = nextIndex();
-  $('#wTitle').textContent = nx < 0 ? 'Todas reveladas!' : 'Revelada!';
-  $('#wText').textContent = nx < 0 ? `Desbloqueaste as ${photos.length} fotos. Estão todas na galeria.` : `Foto ${G.i + 1} de ${photos.length} desbloqueada.`;
+  $('#wTitle').textContent = nx < 0 ? t('allT') : t('winT');
+  $('#wText').textContent = nx < 0 ? t('allP', photos.length) : t('winP', G.i + 1, photos.length);
   $('#wNext').hidden = nx < 0;
   setTimeout(() => G && G.state === 'won' && showOv('#ovWin'), 1300);
 }
@@ -909,9 +1022,27 @@ addEventListener('keydown', e => {
   else if (e.key === 'Escape' && G.state === 'play') { G.state = 'pause'; showOv('#ovPause'); }
 });
 
+/* ---------- Mudar de idioma ---------- */
+function applyLang() {
+  document.documentElement.lang = lang === 'en' ? 'en' : 'pt';
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  $('#sub').textContent = tx(CFG.subtitulo) || (lang === 'en' ? 'Reveal the picture, find out who is underneath. One photo per level.' : 'Revela a imagem, descobre quem está por baixo. Uma foto por nível.');
+  $('#reset').textContent = t('reset');
+  if (!$('#levels').hidden) renderHome(); else if (Object.keys(byTheme).length) renderThemes();
+  if (!$('#opts').hidden) renderOpts();
+  if (!$('#viewer').hidden) showV();
+}
+$('#langs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !I18N[b.dataset.l]) return;
+  lang = b.dataset.l; try { localStorage.setItem(LKEY, lang); } catch (e) {}
+  applyLang();
+});
+
 /* ---------- Arranque ---------- */
 async function boot(d) {
   loadSaved(d);
+  applyLang();
   const lists = await Promise.all(TEMAS.map(t => listPhotos(t.pasta)));
   TEMAS.forEach((t, k) => { byTheme[t.id] = lists[k]; });
   renderThemes();

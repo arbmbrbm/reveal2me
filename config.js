@@ -1,5 +1,7 @@
 // =====================================================================
 //  Reveal2Me: ficheiro de controlo
+//  O site tem dois idiomas (português e inglês), escolhidos no canto do ecrã inicial.
+//  Os textos daqui que aparecem no site têm as duas versões: { pt: "...", en: "..." }
 //  Altera os valores abaixo e guarda. O site lê este ficheiro ao abrir.
 //  Atenção à pontuação: texto entre aspas, vírgula no fim de cada linha.
 // =====================================================================
@@ -26,18 +28,23 @@ window.REVEAL2ME = {
   repositorioGitHub: "arbmbrbm/reveal2me",
 
   // Temas que o jogador escolhe antes dos níveis. Cada tema tem a sua pasta de fotos.
-  // Para acrescentar um tema, copia uma linha e muda o id, o nome e a pasta.
+  // Para acrescentar um tema, copia uma linha e muda o id, o nome (português e inglês) e a pasta.
   // Um tema sem fotos aparece como "Em breve".
+  // maiores18: true -> mostra o aviso de conteúdo explícito e pede o ano de nascimento antes de entrar.
   temas: [
-    { id: "homens",   nome: "Homens",   pasta: "fotos/homens" },
-    { id: "mulheres", nome: "Mulheres", pasta: "fotos/mulheres" },
+    { id: "homens",   nome: { pt: "Homens",   en: "Men" },   pasta: "fotos/homens" },
+    { id: "mulheres", nome: { pt: "Mulheres", en: "Women" }, pasta: "fotos/mulheres" },
+    { id: "mais18",   nome: { pt: "+18",      en: "18+" },   pasta: "fotos/mais18", maiores18: true },
   ],
 
   // Email de contacto mostrado no ecrã inicial (deixa "" para esconder a caixa de contacto)
   emailContacto: "geral@reveal2me.online",
 
-  // Frase por baixo do título, no ecrã inicial
-  subtitulo: "Revela a imagem, descobre quem está por baixo. Uma foto por nível.",
+  // Frase por baixo do título, no ecrã inicial (em português e em inglês)
+  subtitulo: {
+    pt: "Revela a imagem, descobre quem está por baixo. Uma foto por nível.",
+    en: "Reveal the picture, find out who's underneath. One photo per level.",
+  },
 
   // Vidas em cada nível
   vidas: 3,
