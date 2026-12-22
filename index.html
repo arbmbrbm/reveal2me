@@ -468,6 +468,22 @@ for (const r of ['jogador', 'inimigo']) {
   CFG[r] = {escolhido: esc, opcoes: ops.includes(esc) ? ops : [esc, ...ops]};
 }
 CFG.vidas = Math.max(1, Math.min(9, CFG.vidas | 0 || 3));
+/* ---------- Estatísticas (Umami) ---------- */
+// Conta visitas e acontecimentos do jogo. Não envia dados pessoais (nem o ano de nascimento).
+const stats = (() => {
+  const id = String(CFG.umamiId || '').trim(), q = [];
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return () => {};
+  const doms = (Array.isArray(CFG.umamiDominios) ? CFG.umamiDominios : String(CFG.umamiDominios || '').split(','))
+    .map(d => String(d).trim().toLowerCase()).filter(Boolean);
+  if (doms.length && !doms.includes(location.hostname.toLowerCase())) return () => {}; // pré-visualizações e testes não contam
+  const sc = document.createElement('script');
+  sc.defer = true; sc.src = 'https://cloud.umami.is/script.js'; sc.dataset.websiteId = id;
+  sc.onload = () => { while (q.length) send(...q.shift()); };
+  document.head.appendChild(sc);
+  function send(name, data) { try { window.umami.track(name, data); } catch (e) {} }
+  return (name, data) => { if (window.umami && window.umami.track) send(name, data); else if (q.length < 50) q.push([name, data]); };
+})();
+
 CFG.vidaExtra = Math.max(0, CFG.vidaExtraCadaNiveis == null ? 3 : CFG.vidaExtraCadaNiveis | 0);
 
 $('#chars').hidden = !CFG.deixarEscolherNoJogo;
@@ -589,6 +605,7 @@ function renderThemes() {
 }
 function openTheme(t) {
   T = t; photos = byTheme[t.id] || [];
+  stats('tema', {tema: t.id});
   $('#themes').hidden = true; $('#levels').hidden = false;
   renderHome(); scrollTo(0, 0);
 }
@@ -620,8 +637,8 @@ $('#ageForm').addEventListener('submit', e => {
   const y = +$('#ageYear').value.trim(), now = new Date().getFullYear();
   if (!/^\d{4}$/.test($('#ageYear').value.trim()) || y < now - 120 || y > now) { $('#ageErr').textContent = t('ageBad'); return; }
   // Só com o ano não se sabe se já fez anos: entra quem tem 18 anos completos de certeza
-  if (now - y - 1 >= 18) { const th = ageTheme; ageClose(); openTheme(th); }
-  else { try { sessionStorage.setItem('reveal2me.menor', '1'); } catch (e) {} ageBlock(); }
+  if (now - y - 1 >= 18) { const th = ageTheme; ageClose(); stats('mais18-aceite'); openTheme(th); }
+  else { stats('mais18-recusado'); try { sessionStorage.setItem('reveal2me.menor', '1'); } catch (e) {} ageBlock(); }
 });
 $('#ageNo').onclick = ageClose;
 $('#ageBack').onclick = () => { ageClose(); renderThemes(); scrollTo(0, 0); };
@@ -640,6 +657,7 @@ $('#chars').onclick = () => { renderOpts(); $('#opts').hidden = false; };
 $('#opts').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   pick[b.dataset.r] = b.dataset.id; save();
+  stats('personagem', {papel: b.dataset.r, boneco: b.dataset.id});
   document.querySelectorAll(`#opts .chip[data-r="${b.dataset.r}"]`).forEach(x => x.setAttribute('aria-pressed', x === b));
 });
 $('#oClose').onclick = $('#oDone').onclick = () => { $('#opts').hidden = true; };
@@ -892,7 +910,9 @@ function die(msg) {
   G.lives--; G.flash = 1;
   try { navigator.vibrate && navigator.vibrate(150); } catch (e) {}
   updHud();
+  stats('vida-perdida', {tema: T.id, nivel: G.i + 1});
   if (G.lives <= 0) {
+    stats('sem-vidas', {tema: T.id, nivel: G.i + 1});
     // Sem vidas: o tema recomeça do zero (fotos voltam a ficar escondidas, vidas repostas)
     G.state = 'lost';
     photos.forEach(n => revealed.delete(rk(n)));
@@ -988,6 +1008,7 @@ function win() {
   const extra = fresh && CFG.vidaExtra > 0 && done % CFG.vidaExtra === 0 && G.lives < CFG.vidas;
   if (extra) { G.lives++; updHud(); }
   setLives(G.lives);
+  stats('nivel-completo', {tema: T.id, nivel: G.i + 1, vidas: G.lives, novo: fresh});
   const nx = nextIndex();
   $('#wTitle').textContent = nx < 0 ? t('allT') : t('winT');
   $('#wText').textContent = (nx < 0 ? t('allP', photos.length) : t('winP', G.i + 1, photos.length)) + (extra ? ' ' + t('extraLife') : '');
@@ -1011,7 +1032,7 @@ requestAnimationFrame(loop);
 function hideOv() { document.querySelectorAll('.ov').forEach(o => o.hidden = true); }
 function showOv(id) { hideOv(); $(id).hidden = false; const b = [...$(id).querySelectorAll('.btn')].filter(x => !x.hidden).pop(); b && b.focus({preventScroll: true}); }
 function toMenu() { G = null; hideOv(); $('#game').hidden = true; $('#home').hidden = false; renderHome(); }
-$('#go').onclick = () => { hideOv(); G.state = 'play'; };
+$('#go').onclick = () => { hideOv(); G.state = 'play'; stats('nivel-inicio', {tema: T.id, nivel: G.i + 1}); };
 $('#dGo').onclick = () => { hideOv(); G.state = 'play'; G.inv = 1.2; };
 $('#resume').onclick = () => { hideOv(); if (G) G.state = 'play'; };
 $('#back').onclick = toMenu;
@@ -1067,6 +1088,7 @@ function applyLang() {
 $('#langs').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !I18N[b.dataset.l]) return;
   lang = b.dataset.l; try { localStorage.setItem(LKEY, lang); } catch (e) {}
+  stats('idioma', {idioma: lang});
   applyLang();
 });
 

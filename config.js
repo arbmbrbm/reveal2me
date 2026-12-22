@@ -39,6 +39,12 @@ window.REVEAL2ME = {
     { id: "mais18",   nome: { pt: "+18",      en: "18+" },   pasta: "fotos/mais18", maiores18: true, esconderSemFotos: true },
   ],
 
+  // Estatísticas (Umami): ID do site em cloud.umami.is. Deixa "" para desligar.
+  umamiId: "b33fdf6f-787c-49fb-9708-17d06c005b84",
+  // Só conta visitas nestes endereços (assim testes e pré-visualizações não contam).
+  // Deixa [] para contar em qualquer endereço.
+  umamiDominios: ["reveal2me.online", "www.reveal2me.online"],
+
   // Email de contacto mostrado no ecrã inicial (deixa "" para esconder a caixa de contacto)
   emailContacto: "geral@reveal2me.online",
 
