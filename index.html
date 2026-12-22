@@ -37,6 +37,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #home .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 #count{font-weight:800;display:table;margin:18px auto 0;border:2px solid #fff;border-radius:999px;padding:4px 14px}
 #count:empty{display:none}
+#tLives{display:flex;gap:4px;justify-content:center;margin-top:10px}
+#tLives svg{width:26px;height:26px}
 #grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
 .tile{position:relative;aspect-ratio:1/1.1;border-radius:16px;overflow:hidden;background:#1f1f1f;border:2px solid #333;display:grid;place-items:center;color:#fff;font-weight:800;padding:0}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -100,6 +102,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
       <button class="btn ghost" id="chars" data-t="characters">Personagens</button>
     </div>
     <p id="count"></p>
+    <div id="tLives" role="img"></div>
     <div id="grid"></div>
     <p id="empty" hidden data-t="empty">Ainda não há fotos neste tema.</p>
     <button id="reset">Recomeçar este tema do zero</button>
@@ -168,7 +171,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="ov" id="ovLose" hidden><div class="box">
     <h2 data-t="outOfLives">Fim das vidas</h2>
     <p id="lText"></p>
-    <div class="row"><button class="btn ghost" id="lMenu" data-t="menu">Menu</button><button class="btn" id="lRetry" data-t="tryAgain">Tentar outra vez</button></div>
+    <div class="row"><button class="btn ghost" id="lMenu" data-t="menu">Menu</button><button class="btn" id="lRetry" data-t="restart1">Recomeçar do nível 1</button></div>
   </div></div>
 
   <div class="ov" id="ovPause" hidden><div class="box">
@@ -267,6 +270,8 @@ const I18N = {
     loading: 'A carregar a foto…', loadFail: 'Não foi possível carregar esta foto.', hint: 'Desliza o dedo para mudar de direção. Toca para parar.',
     goal: n => `Revela ${n}% da foto para a desbloquear.`, gone: n => n > 1 ? `${n} inimigos eliminados!` : 'Inimigo eliminado!',
     ownTrail: 'Tocaste no teu próprio rasto.', hitTrail: 'Um inimigo tocou no teu rasto.', caught: 'Um inimigo apanhou-te.', devil: 'Um diabinho apanhou-te.',
+    restart1: 'Recomeçar do nível 1', themeOver: 'Ficaste sem vidas: o tema recomeça do nível 1 e as fotos voltam a ficar escondidas.',
+    extraLife: 'Ganhaste uma vida!', livesNow: n => n === 1 ? '1 vida' : `${n} vidas`,
     lives: n => n === 1 ? 'Resta 1 vida.' : `Restam ${n} vidas.`, reached: (a, b) => `Chegaste a ${a}%, precisavas de ${b}%.`,
     winT: 'Revelada!', allT: 'Todas reveladas!', winP: (n, m) => `Foto ${n} de ${m} desbloqueada.`, allP: m => `Desbloqueaste as ${m} fotos. Estão todas na galeria.`,
     spicy: 'Picante',
@@ -290,6 +295,8 @@ const I18N = {
     loading: 'Loading photo…', loadFail: "Couldn't load this photo.", hint: 'Swipe to change direction. Tap to stop.',
     goal: n => `Reveal ${n}% of the photo to unlock it.`, gone: n => n > 1 ? `${n} enemies eliminated!` : 'Enemy eliminated!',
     ownTrail: 'You touched your own trail.', hitTrail: 'An enemy touched your trail.', caught: 'An enemy caught you.', devil: 'A little devil caught you.',
+    restart1: 'Restart from level 1', themeOver: 'You ran out of lives: this theme starts again from level 1 and the photos are hidden again.',
+    extraLife: 'You earned a life!', livesNow: n => n === 1 ? '1 life' : `${n} lives`,
     lives: n => n === 1 ? '1 life left.' : `${n} lives left.`, reached: (a, b) => `You reached ${a}%, you needed ${b}%.`,
     winT: 'Revealed!', allT: 'All revealed!', winP: (n, m) => `Photo ${n} of ${m} unlocked.`, allP: m => `You unlocked all ${m} photos. They're all in the gallery.`,
     spicy: 'Spicy',
@@ -461,6 +468,7 @@ for (const r of ['jogador', 'inimigo']) {
   CFG[r] = {escolhido: esc, opcoes: ops.includes(esc) ? ops : [esc, ...ops]};
 }
 CFG.vidas = Math.max(1, Math.min(9, CFG.vidas | 0 || 3));
+CFG.vidaExtra = Math.max(0, CFG.vidaExtraCadaNiveis == null ? 3 : CFG.vidaExtraCadaNiveis | 0);
 
 $('#chars').hidden = !CFG.deixarEscolherNoJogo;
 {
@@ -485,8 +493,13 @@ const src = n => T.pasta + '/' + encodeURIComponent(n);
 const rk = (n, t = T) => t.id + ':' + n;
 const isRev = n => revealed.has(rk(n));
 
+// Vidas: globais dentro de cada tema (passam de nível para nível e ficam guardadas)
+const livesBy = {};
+const getLives = (th = T) => { const v = livesBy[th.id]; return Number.isInteger(v) && v >= 1 && v <= CFG.vidas ? v : CFG.vidas; };
+const setLives = (v, th = T) => { livesBy[th.id] = v; save(); };
+const snap = () => ({revealed: [...revealed], vidas: livesBy, jogador: pick.jogador, inimigo: pick.inimigo});
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({revealed: [...revealed], jogador: pick.jogador, inimigo: pick.inimigo})); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(snap())); } catch (e) {}
 }
 function loadSaved(d) {
   let o = {};
@@ -494,6 +507,7 @@ function loadSaved(d) {
   o = Object.assign({}, d || {}, o);
   // progresso antigo (sem tema) passa para o primeiro tema
   (o.revealed || []).forEach(n => revealed.add(String(n).includes(':') ? n : rk(n, TEMAS[0])));
+  if (o.vidas && typeof o.vidas === 'object') for (const [k, v] of Object.entries(o.vidas)) if (Number.isInteger(v)) livesBy[k] = v;
   if (CFG.deixarEscolherNoJogo) for (const r of ['jogador', 'inimigo']) if (CFG[r].opcoes.includes(o[r])) pick[r] = o[r];
 }
 
@@ -529,6 +543,10 @@ const playable = i => isRev(photos[i]) || i === nextIndex();
 function renderHome() {
   const done = photos.filter(isRev).length, nx = nextIndex();
   $('#tName').textContent = tx(T.nome);
+  const lv = getLives();
+  $('#tLives').innerHTML = Array.from({length: CFG.vidas}, (_, k) => HEART(k < lv ? '#ff5a36' : '#2a2a2a')).join('');
+  $('#tLives').setAttribute('aria-label', t('livesNow', lv));
+  $('#tLives').hidden = !photos.length;
   $('#count').textContent = photos.length ? t('count', done, photos.length) : '';
   $('#empty').hidden = photos.length > 0;
   $('#play').hidden = !photos.length;
@@ -551,7 +569,7 @@ let resetArmed = false;
 $('#reset').addEventListener('click', () => {
   const L = t('reset');
   if (!resetArmed) { resetArmed = true; $('#reset').textContent = t('resetSure'); setTimeout(() => { resetArmed = false; $('#reset').textContent = L; }, 3000); return; }
-  photos.forEach(n => revealed.delete(rk(n))); save(); resetArmed = false; $('#reset').textContent = L; renderHome();
+  photos.forEach(n => revealed.delete(rk(n))); setLives(CFG.vidas); resetArmed = false; $('#reset').textContent = L; renderHome();
 });
 
 /* ---------- Temas ---------- */
@@ -679,7 +697,7 @@ async function startLevel(i) {
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
     if (x === 0 || y === 0 || x === cols - 1 || y === rows - 1) grid[y * cols + x] = 1;
   let base = 0; for (const v of grid) base += v;
-  G = {i, img, c, cols, rows, grid, base, lives: CFG.vidas, state: 'ready', trail: [], pct: 0, inv: 0, fade: 1, flash: 0,
+  G = {i, img, c, cols, rows, grid, base, lives: getLives(), state: 'ready', trail: [], pct: 0, inv: 0, fade: 1, flash: 0,
     p: {x: cols >> 1, y: 0, dx: 0, dy: 0, nx: null, drawing: false, sx: 0, sy: 0, acc: 0, ang: 0, flip: false},
     balls: [], pats: []};
   for (let k = 0; k < c.balls; k++) {
@@ -875,10 +893,14 @@ function die(msg) {
   try { navigator.vibrate && navigator.vibrate(150); } catch (e) {}
   updHud();
   if (G.lives <= 0) {
+    // Sem vidas: o tema recomeça do zero (fotos voltam a ficar escondidas, vidas repostas)
     G.state = 'lost';
-    $('#lText').textContent = `${msg} ${t('reached', G.pct, G.c.target)}`;
+    photos.forEach(n => revealed.delete(rk(n)));
+    setLives(CFG.vidas);
+    $('#lText').textContent = `${msg} ${t('themeOver')}`;
     showOv('#ovLose');
   } else {
+    setLives(G.lives);
     G.state = 'dead';
     $('#dText').textContent = `${msg} ${t('lives', G.lives)}`;
     showOv('#ovDie');
@@ -959,10 +981,16 @@ function updHud() {
 
 function win() {
   G.state = 'won'; G.p.drawing = false;
-  revealed.add(rk(photos[G.i])); save();
+  const fresh = !isRev(photos[G.i]);
+  revealed.add(rk(photos[G.i]));
+  // +1 vida a cada N níveis novos completados, até ao máximo
+  const done = photos.filter(isRev).length;
+  const extra = fresh && CFG.vidaExtra > 0 && done % CFG.vidaExtra === 0 && G.lives < CFG.vidas;
+  if (extra) { G.lives++; updHud(); }
+  setLives(G.lives);
   const nx = nextIndex();
   $('#wTitle').textContent = nx < 0 ? t('allT') : t('winT');
-  $('#wText').textContent = nx < 0 ? t('allP', photos.length) : t('winP', G.i + 1, photos.length);
+  $('#wText').textContent = (nx < 0 ? t('allP', photos.length) : t('winP', G.i + 1, photos.length)) + (extra ? ' ' + t('extraLife') : '');
   $('#wNext').hidden = nx < 0;
   setTimeout(() => G && G.state === 'won' && showOv('#ovWin'), 1300);
 }
@@ -989,7 +1017,7 @@ $('#resume').onclick = () => { hideOv(); if (G) G.state = 'play'; };
 $('#back').onclick = toMenu;
 $('#wMenu').onclick = toMenu;
 $('#lMenu').onclick = toMenu;
-$('#lRetry').onclick = () => startLevel(G.i);
+$('#lRetry').onclick = () => startLevel(0);
 $('#wNext').onclick = () => { const nx = nextIndex(); nx < 0 ? toMenu() : startLevel(nx); };
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && G.state === 'play') { G.state = 'pause'; showOv('#ovPause'); } });
 addEventListener('resize', () => { if (G && !$('#game').hidden) resize(); });
@@ -1051,7 +1079,7 @@ async function boot(d) {
   renderThemes();
 }
 const hot = window.claude && window.claude.hot;
-if (hot) hot.snapshot(() => ({revealed: [...revealed], jogador: pick.jogador, inimigo: pick.inimigo}));
+if (hot) hot.snapshot(snap);
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 window.__r2m = {get G() { return G; }, startLevel, revealed, pick, get photos() { return photos; }, openTheme, TEMAS, SPR, drawSprite};
 }

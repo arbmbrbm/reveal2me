@@ -48,8 +48,12 @@ window.REVEAL2ME = {
     en: "Reveal the picture, find out who's underneath. One photo per level.",
   },
 
-  // Vidas em cada nível
+  // Vidas de cada tema. Passam de nível para nível (não voltam ao máximo no nível seguinte)
+  // e cada tema tem as suas. Sem vidas, o tema recomeça do nível 1 e as fotos voltam a esconder-se.
   vidas: 3,
+
+  // Ganha-se +1 vida a cada X níveis novos completados (até ao máximo de vidas). 0 desliga.
+  vidaExtraCadaNiveis: 3,
 
   // Percentagem da foto a revelar (igual em todos os níveis)
   objetivo: 80,
