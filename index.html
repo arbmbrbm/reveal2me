@@ -133,6 +133,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 .how li{display:flex;gap:10px;align-items:center;padding:5px 0}
 .how canvas{width:36px;height:36px;flex:none}
 #dieBox h2{color:var(--coral)}
+#wLife{display:flex;align-items:center;justify-content:center;gap:10px;margin:-4px 0 16px;padding:10px 14px;border-radius:14px;background:#ff5a361f;border:2px solid var(--coral);color:#fff!important;font-weight:800;font-size:17px;animation:lifePop .6s cubic-bezier(.3,1.6,.5,1) both}
+#wLife svg{width:34px;height:34px;flex:none;animation:lifeBeat 1s ease-in-out .6s 2}
+@keyframes lifePop{from{transform:scale(.4);opacity:0}}
+@keyframes lifeBeat{50%{transform:scale(1.3)}}
+#lives svg.new{animation:lifeBeat .5s ease-in-out 4}
 </style>
 <section id="game" hidden>
   <div id="hud">
@@ -165,6 +170,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div class="ov low" id="ovWin" hidden><div class="box">
     <h2 id="wTitle">Revelada!</h2>
     <p id="wText"></p>
+    <p id="wLife" hidden></p>
     <div class="row"><button class="btn ghost" id="wMenu" data-t="gallery">Galeria</button><button class="btn" id="wNext" data-t="nextLevel">Próximo nível</button></div>
   </div></div>
 
@@ -271,7 +277,7 @@ const I18N = {
     goal: n => `Revela ${n}% da foto para a desbloquear.`, gone: n => n > 1 ? `${n} inimigos eliminados!` : 'Inimigo eliminado!',
     ownTrail: 'Tocaste no teu próprio rasto.', hitTrail: 'Um inimigo tocou no teu rasto.', caught: 'Um inimigo apanhou-te.', devil: 'Um diabinho apanhou-te.',
     restart1: 'Recomeçar do nível 1', themeOver: 'Ficaste sem vidas: o tema recomeça do nível 1 e as fotos voltam a ficar escondidas.',
-    extraLife: 'Ganhaste uma vida!', livesNow: n => n === 1 ? '1 vida' : `${n} vidas`,
+    extraLife: '+1 vida!', livesHave: n => n === 1 ? 'Tens agora 1 vida.' : `Tens agora ${n} vidas.`, livesNow: n => n === 1 ? '1 vida' : `${n} vidas`,
     lives: n => n === 1 ? 'Resta 1 vida.' : `Restam ${n} vidas.`, reached: (a, b) => `Chegaste a ${a}%, precisavas de ${b}%.`,
     winT: 'Revelada!', allT: 'Todas reveladas!', winP: (n, m) => `Foto ${n} de ${m} desbloqueada.`, allP: m => `Desbloqueaste as ${m} fotos. Estão todas na galeria.`,
     spicy: 'Picante',
@@ -296,7 +302,7 @@ const I18N = {
     goal: n => `Reveal ${n}% of the photo to unlock it.`, gone: n => n > 1 ? `${n} enemies eliminated!` : 'Enemy eliminated!',
     ownTrail: 'You touched your own trail.', hitTrail: 'An enemy touched your trail.', caught: 'An enemy caught you.', devil: 'A little devil caught you.',
     restart1: 'Restart from level 1', themeOver: 'You ran out of lives: this theme starts again from level 1 and the photos are hidden again.',
-    extraLife: 'You earned a life!', livesNow: n => n === 1 ? '1 life' : `${n} lives`,
+    extraLife: '+1 life!', livesHave: n => n === 1 ? 'You now have 1 life.' : `You now have ${n} lives.`, livesNow: n => n === 1 ? '1 life' : `${n} lives`,
     lives: n => n === 1 ? '1 life left.' : `${n} lives left.`, reached: (a, b) => `You reached ${a}%, you needed ${b}%.`,
     winT: 'Revealed!', allT: 'All revealed!', winP: (n, m) => `Photo ${n} of ${m} unlocked.`, allP: m => `You unlocked all ${m} photos. They're all in the gallery.`,
     spicy: 'Spicy',
@@ -1011,7 +1017,14 @@ function win() {
   stats('nivel-completo', {tema: T.id, nivel: G.i + 1, vidas: G.lives, novo: fresh});
   const nx = nextIndex();
   $('#wTitle').textContent = nx < 0 ? t('allT') : t('winT');
-  $('#wText').textContent = (nx < 0 ? t('allP', photos.length) : t('winP', G.i + 1, photos.length)) + (extra ? ' ' + t('extraLife') : '');
+  $('#wText').textContent = nx < 0 ? t('allP', photos.length) : t('winP', G.i + 1, photos.length);
+  // Vida ganha: destaque na caixa do fim do nível e coração novo a pulsar no topo
+  $('#wLife').hidden = !extra;
+  if (extra) {
+    $('#wLife').innerHTML = HEART('#ff5a36') + '<span></span>';
+    $('#wLife span').textContent = t('extraLife') + ' ' + t('livesHave', G.lives);
+    const hs = document.querySelectorAll('#lives svg'); hs[G.lives - 1] && hs[G.lives - 1].classList.add('new');
+  }
   $('#wNext').hidden = nx < 0;
   setTimeout(() => G && G.state === 'won' && showOv('#ovWin'), 1300);
 }
