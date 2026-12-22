@@ -43,7 +43,7 @@ window.REVEAL2ME = {
   umamiId: "b33fdf6f-787c-49fb-9708-17d06c005b84",
   // Só conta visitas nestes endereços (assim testes e pré-visualizações não contam).
   // Deixa [] para contar em qualquer endereço.
-  umamiDominios: ["reveal2me.online", "www.reveal2me.online"],
+  umamiDominios: ["reveal2me.online", "www.reveal2me.online", "reveal2me.vercel.app"],
 
   // Email de contacto mostrado no ecrã inicial (deixa "" para esconder a caixa de contacto)
   emailContacto: "geral@reveal2me.online",
